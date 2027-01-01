@@ -23,19 +23,27 @@ def mirrored(name, *boxes):
 def metal_suit():
     return Bone("gear", (0, 0, 0), (0, 0, 0), [], [
         Bone("head", (0, 0, 0), (0, 0, 0), [
-            Box("bulb", -5, -9, -5, 10, 10, 10), Box("bulb_wide", -6, -8, -4, 12, 8, 8), Box("bulb_long", -4, -8, -6, 8, 8, 12),
-            Box("bulb_top", -4, -10, -4, 8, 1, 8), Box("window", -3, -7, -7, 6, 6, 1), Box("side_window", 6, -6, -2, 1, 4, 4),
-            Box("side_window", -7, -6, -2, 1, 4, 4), Box("valve", -1, -12, -1, 2, 2, 2)]),
+            Box("helmet", -5.5, -9.5, -5.5, 11, 10, 11), Box("window", -3.5, -8, -6.5, 7, 7, 1), Box("hatch", -2, -10.5, -2, 4, 1, 4)]),
         Bone("body", (0, 0, 0), (0, 0, 0), [
-            Box("collar", -5.5, -1.2, -4.5, 11, 2, 9), Box("bottle", -4, 1, 3, 3, 9, 3), Box("bottle", 1, 1, 3, 3, 9, 3),
+            Box("collar", -6, -1, -5, 12, 2, 10), Box("bottle", -4, 1, 3, 3, 9, 3), Box("bottle", 1, 1, 3, 3, 9, 3),
             Box("clamp", -4.5, 4, 2.6, 9, 1, 4), Box("weight", -2, 3, -4, 4, 5, 1)]),
         *mirrored("arm", ("shoulder", -5, -4, -3.5, 6, 5, 7), ("cuff", -4.5, 7, -3.5, 7, 2, 7)),
-        *mirrored("leg", ("knee", -2, 4, -4, 4, 4, 2)),
+        *mirrored("leg", ("knee", -2, 2, -3, 4, 4, 1)),
         *mirrored("foot", ("boot", -4.1, 8, -6, 6, 4, 9), ("boot_cuff", -4.1, 6, -3.5, 6, 2, 7))])
 
 
 # What is made of diamond on an iron suit with diamond plates.
-PLATES = ("window", "side_window", "collar", "shoulder", "knee", "cuff", "boot_cuff", "valve")
+PLATES = ("window", "collar", "shoulder", "knee", "cuff", "boot_cuff", "hatch")
+
+
+def pane(shades, i, j, w, h):
+    """A round window: its corners belong to the metal around it."""
+    if i in (0, w - 1) and j in (0, h - 1):
+        return shades[2]
+    if i in (0, w - 1) or j in (0, h - 1):
+        return shades[4 if j == 0 or i == 0 else 3]
+    # Dark glass with a glint.
+    return WINDOW[3] if i + j == 3 and w > 5 or (i, j) == (1, 1) else WINDOW[2] if i + j <= w - 2 else WINDOW[1] if i + j <= w + 1 else WINDOW[0]
 
 
 def paint_metal(metal, plates):
@@ -44,11 +52,13 @@ def paint_metal(metal, plates):
         i, j, w, h = pixel
         edge = i in (0, w - 1) or j in (0, h - 1)
         corner = i in (0, w - 1) and j in (0, h - 1)
-        if name in ("window", "side_window") and face == {"window": "front"}.get(name, face if face in ("left", "right") else None):
-            if edge:
-                return shades[2] if corner else shades[4] if (i + j) % 2 else shades[3]
-            # Dark glass with a glint.
-            return WINDOW[3] if (i, j) in ((1, 2), (2, 1)) and w == 6 or (i, j) == (1, 1) else WINDOW[2] if i + j <= 4 else WINDOW[1] if i + j <= 6 else WINDOW[0]
+        if name == "window":
+            if face != "front":
+                return shades[2 if face == "top" else 1]
+            return pane(shades, i, j, w, h)
+        if name == "helmet" and face in ("left", "right") and 3 <= i <= 7 and 2 <= j <= 6:
+            # A smaller window on each side, only painted on.
+            return pane(plates, i - 3, j - 2, 5, 5)
         if name in ("bottle", "weight"):
             colors = LEAD
             if name == "bottle" and face not in ("top", "bottom"):
@@ -65,8 +75,11 @@ def paint_metal(metal, plates):
         light += 0.9 * (noise(at, 2.2, name) - 0.5)
         if face not in ("top", "bottom") and h > 3 and edge:
             light -= 0.7
-        if name in ("shoulder", "knee") and face != "bottom" and corner or name == "bulb_wide" and face in ("left", "right") and (i, j) in ((1, 1), (w - 2, 1)):
+        if name in ("shoulder", "knee") and face in ("front", "back", "left", "right") and j == 0 and i in (0, w - 1):
             return shades[0]
+        if name == "helmet" and face not in ("top", "bottom") and (j == h - 2 or face == "back" and j == 3):
+            # Seams with rivets.
+            return shades[0] if i % 3 == 1 else shades[1]
         return shades[max(0 if face == "bottom" else 1, min(4, round(light)))]
     return painter
 
