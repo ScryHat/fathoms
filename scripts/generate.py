@@ -208,7 +208,7 @@ def biome(name, water, fog, fog_end, ambient, spawns, vegetation):
             "minecraft:visual/fog_end_distance": fog_end,
             "minecraft:visual/water_fog_color": fog,
             "minecraft:visual/water_fog_start_distance": 0.0,
-        "minecraft:visual/water_fog_end_distance": fog_end,
+            "minecraft:visual/water_fog_end_distance": fog_end,
             "minecraft:visual/ambient_light_color": ambient,
         },
         "carvers": [],
@@ -227,18 +227,18 @@ def biomes():
         "underground_water_creature": [spawn("glow_squid", 10, 2, 4)],
         "water_ambient": [spawn("cod", 10, 3, 6), spawn("salmon", 10, 1, 5)],
         "water_creature": [spawn("squid", 6, 1, 4), spawn("nautilus", 3, 1, 1)],
-    }, ["minecraft:seagrass_deep_cold", "minecraft:kelp_cold", mod("kelp_forest"), mod("glow_patch"), mod("vent_twilight")])
+    }, ["minecraft:seagrass_deep_cold", "minecraft:kelp_cold", mod("kelp_forest"), mod("glow_patch"), mod("glow_patch_rare"), mod("vent_twilight")])
 
     biome("deep", "#12306e", "#020a18", 48.0, "#0c141c", {
         "monster": [spawn("drowned", 10, 1, 2)],
         "underground_water_creature": [spawn("glow_squid", 20, 2, 4)],
         "water_ambient": [spawn("salmon", 5, 1, 3)],
         "water_creature": [spawn("squid", 6, 1, 4), spawn("nautilus", 3, 1, 1)],
-    }, [mod("glow_patch"), mod("vent_twilight")])
+    }, [mod("vent_twilight")])
     biome("trench", "#0a1a44", "#01040a", 32.0, "#070b10", {
         "monster": [spawn("drowned", 10, 2, 4)],
         "underground_water_creature": [spawn("glow_squid", 10, 1, 2)],
-    }, [mod("glow_patch")])
+    }, [])
     write(f"{ID}/worldgen/feature/ceiling.json", {"type": "minecraft:fill_layer", "height": SEA_LEVEL - MIN_Y,
                                                   "state": {"id": mod("ice_ceiling")}})
     write(f"{ID}/worldgen/placed_feature/ceiling.json", {"feature": mod("ceiling"), "placement": []})
@@ -260,8 +260,11 @@ def biomes():
     write(f"{ID}/worldgen/feature/glow_lichen.json", {
         "type": "minecraft:simple_block",
         "to_place": {"id": "minecraft:sea_pickle", "properties": {"pickles": "3", "waterlogged": "true"}}})
-    placed("glow_patch", mod("glow_lichen"), {"type": "minecraft:rarity_filter", "chance": 3}, {"type": "minecraft:in_square"},
-           {"type": "minecraft:count", "count": 14}, around, floor, in_water, rooted)
+    # Nothing that grows gives light below the Twilight, and little does near its end. Only ruins do.
+    for name, chance, deepest in (("glow_patch", 4, 220), ("glow_patch_rare", 12, 300)):
+        placed(name, mod("glow_lichen"), {"type": "minecraft:rarity_filter", "chance": chance}, {"type": "minecraft:in_square"},
+               {"type": "minecraft:count", "count": 14}, around,
+               {"type": "minecraft:surface_water_depth_filter", "max_water_depth": deepest}, floor, in_water, rooted)
     # A vent: soul sand with bubbles all the way up, which is what soul sand does to water anyway.
     write(f"{ID}/worldgen/feature/vent.json", {
         "type": "minecraft:block_column", "direction": "up", "prioritize_tip": False,

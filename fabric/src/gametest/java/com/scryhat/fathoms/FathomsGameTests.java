@@ -71,6 +71,41 @@ public class FathomsGameTests {
 		});
 	}
 
+	/** Sea pickles light the Twilight, fewer of them toward its end, and nothing further down. */
+	@GameTest(maxTicks = 1200)
+	public void deepIsDark(GameTestHelper helper) {
+		ServerLevel ocean = ocean(helper);
+		int high = pickles(ocean, Depths.SHALLOWS + 10, 210);
+		int low = pickles(ocean, 230, Depths.DEEP - 10);
+		int deep = pickles(ocean, Depths.DEEP + 10, 1000);
+		System.out.println("Depths: pickles " + high + ", " + low + ", " + deep);
+		helper.assertTrue(high > low && deep == 0, "Sea pickles from high to deep: " + high + ", " + low + ", " + deep);
+		helper.succeed();
+	}
+
+	/** How many there are between these depths, in 60 chunks with such a floor. */
+	private static int pickles(ServerLevel ocean, int from, int to) {
+		int chunks = 0;
+		int pickles = 0;
+		for (int i = 0; i < 20000 && chunks < 60; i++) {
+			int x = 3000 + i % 140 * 16;
+			int z = 3000 + i / 140 * 16;
+			int depth = ocean.getSeaLevel() - ocean.getChunkSource().getGenerator().getFirstFreeHeight(x + 8, z + 8,
+					Heightmap.Types.OCEAN_FLOOR_WG, ocean, ocean.getChunkSource().randomState());
+			if (depth < from || depth > to) {
+				continue;
+			}
+			chunks++;
+			ocean.getChunk(x >> 4, z >> 4);
+			for (BlockPos pos : BlockPos.betweenClosed(x, ocean.getSeaLevel() - to, z, x + 15, ocean.getSeaLevel() - from, z + 15)) {
+				if (ocean.getBlockState(pos).is(Blocks.SEA_PICKLE)) {
+					pickles++;
+				}
+			}
+		}
+		return pickles;
+	}
+
 	/** No air or moving water in the open sea, so no odd walls of water. */
 	@GameTest(maxTicks = 1200)
 	public void seaIsFull(GameTestHelper helper) {

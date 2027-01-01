@@ -3,7 +3,7 @@
 	"placement": [
 		{
 			"type": "minecraft:rarity_filter",
-			"chance": 3
+			"chance": 4
 		},
 		{
 			"type": "minecraft:in_square"
@@ -32,6 +32,10 @@
 				"max": 7,
 				"plateau": 0
 			}
+		},
+		{
+			"type": "minecraft:surface_water_depth_filter",
+			"max_water_depth": 220
 		},
 		{
 			"type": "minecraft:heightmap",

@@ -6,6 +6,8 @@
 - The suit has a tank with 30 more seconds of air. With the mask that makes 90 seconds.
 - The leggings halve the hunger from swimming, instead of speeding up mining.
 - Swimming in this ocean costs three times as much hunger as in the Overworld.
+- Sea pickles get rare toward 300 blocks, and none grow below that. Only ruins give light there. Areas that were explored before
+  keep theirs.
 
 ## 0.3.1
 - Both lanterns get weaker the deeper you are in water, from full strength in the Shallows to a dim glow at the bottom of the
