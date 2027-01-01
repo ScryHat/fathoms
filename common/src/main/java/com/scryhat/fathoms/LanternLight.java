@@ -27,13 +27,19 @@ import org.jspecify.annotations.Nullable;
 public final class LanternLight {
 	/** A light block alone is bright for only a few blocks. A Diving Lantern has more of them this far out, unless a wall is closer. */
 	private static final int AROUND = 7;
-	/** How far a Bullseye Lantern reaches. */
+	/** How far a Bullseye Lantern reaches, at most. */
 	public static final int BEAM = 64;
 	/** How much further its holder sees in the water. Without its light, there is only more darkness to see there. */
 	public static final float BEAM_SIGHT = 2;
 	private static final int BRIGHT = 15;
 	/** A Bullseye Lantern leaves the water around its holder dim. */
 	private static final int DIM = 6;
+	/** What is left of all that at the very bottom, where the water swallows most of the light. */
+	private static final int DEEP_BRIGHT = 9;
+	private static final int DEEP_AROUND = 2;
+	private static final int DEEP_BEAM = 32;
+	private static final int DEEP_BEAM_BRIGHT = 10;
+	private static final int DEEP_DIM = 3;
 	private static final int FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
 	/** How far off a light may get, squared, before it moves. Each move makes the game work out the light again. */
 	private static final int NEAR = 2;
@@ -54,23 +60,25 @@ public final class LanternLight {
 			if (!player.isAlive() || player.isSpectator()) {
 				continue;
 			}
+			float left = Depths.isDiving(player) ? Depths.lanternLight(Depths.depth(player)) : 1;
 			boolean lantern = isHolding(player, Content.lantern);
 			boolean bullseye = isHolding(player, Content.bullseye);
 			BlockPos eyes = player.blockPosition().atY(Mth.floor(player.getEyeY()));
 			if (lantern || bullseye) {
-				light(level, new Source(player.getUUID(), "here"), eyes, lantern ? BRIGHT : DIM, before, now);
+				light(level, new Source(player.getUUID(), "here"), eyes, lantern ? fade(BRIGHT, DEEP_BRIGHT, left) : fade(DIM, DEEP_DIM, left), before, now);
 			}
 			if (lantern) {
 				for (Direction direction : Direction.values()) {
-					BlockPos at = target(level, player, Vec3.atLowerCornerOf(direction.getUnitVec3i()), AROUND);
+					BlockPos at = target(level, player, Vec3.atLowerCornerOf(direction.getUnitVec3i()), fade(AROUND, DEEP_AROUND, left));
 					// Right next to them it is bright already.
 					if (at.distManhattan(eyes) > 2) {
-						light(level, new Source(player.getUUID(), direction), at, BRIGHT, before, now);
+						light(level, new Source(player.getUUID(), direction), at, fade(BRIGHT, DEEP_BRIGHT, left), before, now);
 					}
 				}
 			}
 			if (bullseye) {
-				light(level, new Source(player.getUUID(), "beam"), target(level, player, player.getViewVector(1), BEAM), BRIGHT, before, now);
+				light(level, new Source(player.getUUID(), "beam"), target(level, player, player.getViewVector(1), fade(BEAM, DEEP_BEAM, left)),
+						fade(BRIGHT, DEEP_BEAM_BRIGHT, left), before, now);
 			}
 		}
 		// The new light comes first, so that it never goes dark in between.
@@ -90,6 +98,10 @@ public final class LanternLight {
 			}
 		}
 		lit = now;
+	}
+
+	private static int fade(int full, int deep, float left) {
+		return Math.round(Mth.lerp(left, deep, full));
 	}
 
 	public static boolean isHolding(Player player, Item item) {

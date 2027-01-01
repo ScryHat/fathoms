@@ -56,7 +56,7 @@ public final class Content {
 		Identifier id = Fathoms.id(name);
 		Item item = new Item(new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id)).stacksTo(1)
 				.component(DataComponents.EQUIPPABLE, Equippable.builder(EquipmentSlot.OFFHAND).build())
-				.component(DataComponents.LORE, new ItemLore(List.of(DivingPiece.line(lore, numbers)))));
+				.component(DataComponents.LORE, new ItemLore(List.of(DivingPiece.line(lore, numbers), DivingPiece.line("fades")))));
 		registry.accept(id, item);
 		return item;
 	}

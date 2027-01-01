@@ -37,6 +37,11 @@ public final class Depths {
 		return (float) (left * left);
 	}
 
+	/** How well a lantern works in water, from 1 in the Shallows to 0 at the bottom. */
+	public static float lanternLight(double depth) {
+		return (float) Math.clamp((SEA_LEVEL - MIN_Y - depth) / (SEA_LEVEL - MIN_Y - SHALLOWS), 0, 1);
+	}
+
 	public static int limit(LivingEntity entity) {
 		return SHALLOWS + DivingPiece.worn(entity) * DivingPiece.DEPTH;
 	}

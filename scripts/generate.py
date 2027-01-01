@@ -610,6 +610,7 @@ def rules():
         "item.scryhatfathoms.diving_lantern": "Diving Lantern",
         "item.scryhatfathoms.bullseye_lantern": "Bullseye Lantern",
         "item.scryhatfathoms.gear.light": "Lights up the water around you",
+        "item.scryhatfathoms.gear.fades": "Weaker the deeper you dive",
         "item.scryhatfathoms.gear.beam": "Lights up what you look at, up to %s blocks away",
         "item.scryhatfathoms.gear.depth": "%s blocks more diving depth",
         "item.scryhatfathoms.gear.warmth": "Cold builds up %s%% slower",

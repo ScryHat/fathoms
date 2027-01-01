@@ -19,6 +19,7 @@ import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LightBlock;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -31,9 +32,14 @@ public class FathomsLookTest implements FabricClientGameTest {
 		if (System.getenv("FATHOMS_LOOK") == null) {
 			return;
 		}
-		try (TestSingleplayerContext world = context.worldBuilder().setUseConsistentSettings(false).create()) {
+		try (TestSingleplayerContext world = context.worldBuilder().setUseConsistentSettings(false)
+				.adjustSettings(settings -> settings.setSeed("5")).create()) {
 			TestServerContext server = world.getServer();
 			server.runCommand("gamemode spectator @a");
+			if (System.getenv("FATHOMS_LOOK").equals("trench")) {
+				trench(context, server);
+				return;
+			}
 			BlockPos top = server.computeOnServer(s -> Arrival.ruin(s.getLevel(Fathoms.OCEAN), BlockPos.ZERO, false).corner());
 			BlockPos bottom = server.computeOnServer(s -> Arrival.ruin(s.getLevel(Fathoms.OCEAN), new BlockPos(500, 0, 500), true).corner());
 			Vec3 a = Vec3.atCenterOf(top);
@@ -52,6 +58,26 @@ public class FathomsLookTest implements FabricClientGameTest {
 		}
 	}
 
+	/** How bright the darkest place is, with each lantern and at the game's default and highest brightness. */
+	private static void trench(ClientGameTestContext context, TestServerContext server) {
+		Vec3 at = slope(server, 960).add(0, -7, 0);
+		Vec3 wide = at.add(0, 12, 0);
+		server.runCommand("item replace entity @a armor.head with scryhatfathoms:kelp_mask");
+		server.runCommand("gamemode creative @a");
+		context.runOnClient(client -> client.player.getAbilities().flying = true);
+		for (double brightness : new double[] {0.5, 1}) {
+			context.runOnClient(client -> client.options.gamma().set(brightness));
+			for (String light : new String[] {"minecraft:air", "scryhatfathoms:diving_lantern", "scryhatfathoms:bullseye_lantern"}) {
+				server.runCommand("item replace entity @a weapon.offhand with " + light);
+				picture(context, server, "trench-" + light.substring(light.indexOf(':') + 1) + "-" + (int) (brightness * 100), at, null);
+				picture(context, server, "wide-trench-" + light.substring(light.indexOf(':') + 1) + "-" + (int) (brightness * 100), wide, wide.add(-10, -8, -4));
+			}
+		}
+		server.runCommand("item replace entity @a armor.head with minecraft:air");
+		picture(context, server, "trench-bullseye_lantern-100-no-mask", at, null);
+		context.runOnClient(client -> client.options.gamma().set(0.5));
+	}
+
 	/** Its light moves along and leaves nothing behind, and the one of somebody else shines as well. */
 	private static void lantern(ClientGameTestContext context, TestServerContext server, Vec3 at, Vec3 to) {
 		server.runCommand("gamemode creative @a");
@@ -68,7 +94,7 @@ public class FathomsLookTest implements FabricClientGameTest {
 		}
 		picture(context, server, "i-lantern", at, to);
 		expect(context, 7, at);
-		if (context.computeOnClient(client -> client.level.getBrightness(LightLayer.BLOCK, client.player.blockPosition())) < 13) {
+		if (context.computeOnClient(client -> client.level.getBrightness(LightLayer.BLOCK, client.player.blockPosition())) < 10) {
 			throw new AssertionError("It is dark around the lantern");
 		}
 		// In the server's world there is only water.
@@ -91,7 +117,7 @@ public class FathomsLookTest implements FabricClientGameTest {
 			int there = client.level.getBrightness(LightLayer.BLOCK, hit.getBlockPos().relative(hit.getDirection()));
 			int here = client.level.getBrightness(LightLayer.BLOCK, client.player.blockPosition());
 			System.out.println("Health of the beam: " + there + " at " + Math.sqrt(hit.getLocation().distanceToSqr(far)) + ", here " + here);
-			if (there < 13 || here > 8) {
+			if (there < 10 || here > 6) {
 				throw new AssertionError("The beam isn't where its holder looks");
 			}
 		});
@@ -118,6 +144,15 @@ public class FathomsLookTest implements FabricClientGameTest {
 		context.runOnClient(client -> client.level.removeEntity(1000000, Entity.RemovalReason.DISCARDED));
 		context.waitTicks(10);
 		expect(context, 0, at);
+		server.runCommand("item replace entity @a weapon.offhand with scryhatfathoms:diving_lantern");
+		server.runCommand("execute in " + Fathoms.OCEAN.identifier() + " run tp @a " + at.x + " 90 " + at.z);
+		context.waitTicks(60);
+		if (context.computeOnClient(client -> BlockPos.betweenClosedStream(client.player.blockPosition().offset(-2, -2, -2),
+				client.player.blockPosition().offset(2, 3, 2)).map(client.level::getBlockState)
+				.noneMatch(state -> state.is(Blocks.LIGHT) && state.getValue(LightBlock.LEVEL) == 15))) {
+			throw new AssertionError("A lantern is weak in the Shallows");
+		}
+		server.runCommand("item replace entity @a weapon.offhand with minecraft:air");
 		server.runCommand("gamemode spectator @a");
 		System.out.println("Health of the lantern: all good");
 	}
@@ -192,7 +227,7 @@ public class FathomsLookTest implements FabricClientGameTest {
 
 	private static void picture(ClientGameTestContext context, TestServerContext server, String name, Vec3 from, Vec3 to) {
 		server.runCommand("execute in " + Fathoms.OCEAN.identifier() + " run tp @a " + from.x + " " + from.y + " " + from.z);
-		context.waitTicks(60);
+		context.waitTicks(40);
 		context.runOnClient(client -> client.player.lookAt(EntityAnchorArgument.Anchor.EYES, to == null ? from.add(10, -2, 10) : to));
 		context.getInput().pressKey(InputConstants.KEY_F1);
 		context.waitTicks(40);

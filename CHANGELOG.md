@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1
+- Both lanterns get weaker the deeper you are in water, from full strength in the Shallows to a dim glow at the bottom of the
+  Trench. The beam of a Bullseye Lantern reaches 32 blocks there instead of 64.
+
 ## 0.3.0
 - New: the Diving Lantern lights up the area around you, and the Bullseye Lantern lights up what you look at, much further away.
   Both can be held in the offhand, never run out and can be seen by other players.
