@@ -8,7 +8,7 @@ import net.minecraft.util.Mth;
 /** The head leads, like with the eel. A second one of these draws only the lights, and only the ones that are on. */
 final class LeviathanModel extends EntityModel<HunterState> {
 	/** Which parts have fins. */
-	private static final int[] FIN_PARTS = {1, 4};
+	private static final int[] FIN_PARTS = {1, 5};
 
 	private final boolean lights;
 	private final ModelPart head;

@@ -599,9 +599,11 @@ def paint_eel(name, face, pixel, local, at):
 
 # ---------------------------------------------------------------- leviathan
 
-# Width, height and the height of the spines on its back: a narrow neck, a heavy chest, a waist, hips, and then ever thinner to the
-# tail. Each part is 48 long and begins with a ring that is wider than the rest. The same width looks the same.
-LEVIATHAN_BODY = [(24, 28, 9), (52, 56, 84), (42, 44, 88), (26, 28, 74), (32, 34, 13), (20, 22, 9), (14, 16, 8), (10, 12, 7), (6, 8, 6)]
+# Width, height and the height of the spines on its back: a short neck, a long heavy body, a waist, hips, and then ever thinner to the
+# tail. Each part is 48 long. Where it gets thinner, a part begins with a ring in between the two sizes. The same width looks the same.
+LEVIATHAN_BODY = [(28, 31, 9), (52, 56, 85), (48, 52, 86), (40, 43, 80), (30, 33, 62), (32, 35, 13), (22, 24, 9), (14, 16, 8), (8, 10, 6)]
+# Its shoulders narrow to the throat in steps, over most of the first part: where each begins, width and height.
+LEVIATHAN_SHOULDERS = [(10, 34, 37), (22, 41, 44), (34, 47, 51)]
 
 
 def leviathan():
@@ -626,10 +628,14 @@ def leviathan():
         w, h, spines = LEVIATHAN_BODY[index]
         fins = [fin(1, "left_fin", (23, 10, 6), (0, -0.1, 0.42), 130, 126), fin(-1, "right_fin", (23, 10, 6), (0, -0.1, 0.42), 130, 126)] if index == 1 \
             else [fin(1, "left_back_fin", (14, 8, 6), (0, -0.15, 0.4), 72, 68), fin(-1, "right_back_fin", (14, 8, 6), (0, -0.15, 0.4), 72, 68)] \
-            if index == 4 else []
+            if index == 5 else []
+        before = LEVIATHAN_BODY[index - 1][0] if index > 1 else 0
+        wider = min(6, before - w - 2)
         part = Bone(f"part{index}", (0, 0, 48 if index else 12), (0, 0, 0), [
             Box(f"leviathan_part{w}", -w / 2, 1 - h / 2, -2, w, h, 50),
-            Box(f"leviathan_ring{w}", -w / 2 - 3, -2 - h / 2, -4, w + 6, h + 6, 14),
+            *([Box(f"leviathan_ring{w}", -(w + wider) / 2, 1 - (h + wider) / 2, -4, w + wider, h + wider, 14)] if wider > 0 else []),
+            *([Box(f"leviathan_part_shoulder{at}", -wide / 2, 1 - high / 2, at, wide, high, 14)
+               for at, wide, high in LEVIATHAN_SHOULDERS] if index == 0 else []),
             Box(f"leviathan_spines{w}", 0, 1 - h / 2 - spines, -2, 0, spines, 50)], [*fins, part])
     return Bone("body", (0, 2, 0), (0, 0, 0), [Box("leviathan_skull", -22, -21, -20, 44, 42, 34)], [
         Bone("snout", (0, -14, -18), (0.08, 0, 0), [
@@ -647,10 +653,10 @@ LEVIATHAN_COLORS = [(8, 9, 16), (15, 18, 30), (23, 29, 45), (34, 44, 62), (50, 6
 LIGHT, LIGHT_EDGE = (176, 255, 236), (64, 196, 204)
 
 
-# How tall the sail on its back is, for each spine from its chest to its hips, 12 pixels apart. It goes over three parts of the body.
+# How tall the sail on its back is, for each spine from its chest to its hips, 12 pixels apart. It goes over four parts of the body.
 # For each of these: where it begins, and how much lower its back is than that of the chest.
-SAIL = [56, 76, 84, 81, 74, 65, 56, 47, 38, 30, 22, 15, 9]
-SAIL_PARTS = {52: (0, 0), 42: (48, 6), 26: (96, 14)}
+SAIL = [50, 70, 82, 84, 82, 78, 72, 65, 58, 50, 42, 34, 26, 18, 11, 4, -2]
+SAIL_PARTS = {52: (0, 0), 48: (48, 2), 40: (96, 6.5), 30: (144, 11.5)}
 
 
 def sail(z, up, width):
@@ -793,7 +799,9 @@ def paint_leviathan(name, face, pixel, local, at):
         if face in ("front", "back"):
             return (15, 18, 30)
         return (50, 64, 82) if lz < -2 else (8, 9, 16) if lz > 8 else (34, 44, 62) if noise((lx, ly, lz), 6, 5) > 0.55 else (23, 29, 45)
-    if body and side:
+    # Lights would shine through what covers them, so the neck has none below the shoulders.
+    covered = name == f"leviathan_part{LEVIATHAN_BODY[0][0]}" and lz > LEVIATHAN_SHOULDERS[0][0]
+    if body and side and not covered:
         # A row of big lights along its middle, and a row of small ones below.
         big = ahead % 16 - 6
         row = j - round(h * 0.42)

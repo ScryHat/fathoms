@@ -2,8 +2,8 @@
 
 ## 0.11.0
 - For Minecraft 26.1, 26.2, 26.3 and 26.4, on Fabric and NeoForge.
-- The Leviathan has a shape of its own: a huge head on a narrow neck, a heavy chest with huge webbed fins and a tall sail, and a thin tail.
-  Its teeth are crooked, and lights run along its fins too.
+- The Leviathan has a shape of its own: a huge head, shoulders that narrow to its throat, a long heavy body with huge webbed fins
+  and a tall sail, and a thin tail. Its teeth are crooked, and lights run along its fins too.
 
 ## 0.10.1
 - Warm currents only stop the cold from building. Warming up needs a fire, as everywhere.
