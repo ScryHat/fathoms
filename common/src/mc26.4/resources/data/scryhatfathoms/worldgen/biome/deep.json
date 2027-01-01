@@ -80,6 +80,7 @@
 		"minecraft:visual/fog_start_distance": 0.0,
 		"minecraft:visual/fog_end_distance": 48.0,
 		"minecraft:visual/water_fog_color": "#020a18",
+		"minecraft:visual/water_fog_start_distance": 0.0,
 		"minecraft:visual/water_fog_end_distance": 48.0,
 		"minecraft:visual/ambient_light_color": "#0c141c"
 	},

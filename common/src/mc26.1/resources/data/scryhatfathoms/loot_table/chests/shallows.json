@@ -162,6 +162,11 @@
 				},
 				{
 					"type": "minecraft:item",
+					"name": "scryhatfathoms:diving_lantern",
+					"weight": 2
+				},
+				{
+					"type": "minecraft:item",
 					"name": "minecraft:fishing_rod",
 					"weight": 3,
 					"functions": [

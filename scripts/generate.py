@@ -207,7 +207,8 @@ def biome(name, water, fog, fog_end, ambient, spawns, vegetation):
             "minecraft:visual/fog_start_distance": 0.0,
             "minecraft:visual/fog_end_distance": fog_end,
             "minecraft:visual/water_fog_color": fog,
-            "minecraft:visual/water_fog_end_distance": fog_end,
+            "minecraft:visual/water_fog_start_distance": 0.0,
+        "minecraft:visual/water_fog_end_distance": fog_end,
             "minecraft:visual/ambient_light_color": ambient,
         },
         "carvers": [],
@@ -516,6 +517,8 @@ def loot():
     enchanted = {"type": "minecraft:enchant_randomly", "options": "#minecraft:on_random_loot"}
     breathing = {"type": "minecraft:set_potion", "id": "minecraft:water_breathing"}
     table("broken_portal", pool(1, 1, treasure_map), pool(1, 1, item("prismarine_bricks", 1, 4, 6)),
+          # For a lantern before the first dive.
+          pool(1, 1, item("prismarine_crystals", 1, 1, 3)),
           pool(2, 4, item("dried_kelp", 10, 4, 9), item("leather", 8, 2, 5), item("glass", 6, 2, 4), item("coal", 8, 1, 4),
                item("gold_nugget", 8, 1, 6), item("emerald", 2), item("potion", 3, 1, 1, breathing)))
     table("arrival", pool(1, 1, item("dried_kelp_block", 1, 2, 4)), pool(1, 1, item("leather", 1, 4, 8)),
@@ -525,7 +528,7 @@ def loot():
     table("shallows", pool(3, 6, item("gold_nugget", 8, 2, 8), item("iron_ingot", 8, 1, 4), item("copper_ingot", 10, 2, 7),
                            item("leather", 8, 1, 4), item("glass", 5, 2, 5), item("emerald", 4, 1, 3), item("lapis_lazuli", 5, 2, 7),
                            item("prismarine_shard", 6, 2, 5)),
-          pool(1, 1, item("book", 4, 1, 1, enchanted), item("potion", 4, 1, 1, breathing), item("nautilus_shell", 3),
+          pool(1, 1, item("book", 4, 1, 1, enchanted), item("potion", 4, 1, 1, breathing), item("nautilus_shell", 3), item(mod("diving_lantern"), 2),
                item("fishing_rod", 3, 1, 1, enchanted)))
     table("twilight", pool(4, 7, item("gold_ingot", 8, 1, 5), item("iron_ingot", 10, 2, 6), item("copper_ingot", 8, 4, 10),
                            item("emerald", 6, 2, 5), item("diamond", 4, 1, 2), item("prismarine_crystals", 6, 2, 6),
@@ -554,6 +557,24 @@ def rules():
               "suit": ("chest_armor", "leather_chestplate", ["KLK", "KKK", "KKK"]),
               "leggings": ("leg_armor", "leather_leggings", ["KKK", "KLK", "K K"]),
               "flippers": ("foot_armor", "leather_boots", ["KLK", "K K"])}
+    lanterns = {
+        "diving_lantern": ("prismarine_crystals", {
+            "type": "minecraft:crafting_shaped", "pattern": [" C ", "GPG", " C "],
+            "key": {"C": "minecraft:copper_ingot", "G": "minecraft:glass", "P": "minecraft:prismarine_crystals"}}),
+        # A lens in front of the same light.
+        "bullseye_lantern": ("amethyst_shard", {
+            "type": "minecraft:crafting_shapeless",
+            "ingredients": [mod("diving_lantern"), "minecraft:amethyst_shard", "minecraft:copper_ingot"]})}
+    for name, (unlocked_by, recipe) in lanterns.items():
+        write(f"{ID}/recipe/{name}.json", recipe | {"category": "equipment", "result": {"id": mod(name)}})
+        write(f"{ID}/advancement/recipes/{name}.json", {
+            "parent": "minecraft:recipes/root",
+            "criteria": {"has_part": {"trigger": "minecraft:inventory_changed",
+                                      "conditions": {"items": [{"items": f"minecraft:{unlocked_by}"}]}},
+                         "has_the_recipe": {"trigger": "minecraft:recipe_unlocked", "conditions": {"recipes": mod(name)}}},
+            "requirements": [["has_the_recipe", "has_part"]], "rewards": {"recipes": [mod(name)]}})
+        asset(f"items/{name}", {"model": {"type": "minecraft:model", "model": mod(f"item/{name}")}})
+        asset(f"models/item/{name}", {"parent": "minecraft:item/generated", "textures": {"layer0": mod(f"item/{name}")}})
     for piece, (tag, leather, pattern) in pieces.items():
         name = f"kelp_{piece}"
         write(f"minecraft/tags/item/{tag}.json", {"values": [mod(name)]})
@@ -586,6 +607,10 @@ def rules():
         "item.scryhatfathoms.kelp_suit": "Kelp Suit",
         "item.scryhatfathoms.kelp_leggings": "Kelp Leggings",
         "item.scryhatfathoms.kelp_flippers": "Kelp Flippers",
+        "item.scryhatfathoms.diving_lantern": "Diving Lantern",
+        "item.scryhatfathoms.bullseye_lantern": "Bullseye Lantern",
+        "item.scryhatfathoms.gear.light": "Lights up the water around you",
+        "item.scryhatfathoms.gear.beam": "Lights up what you look at, up to %s blocks away",
         "item.scryhatfathoms.gear.depth": "%s blocks more diving depth",
         "item.scryhatfathoms.gear.warmth": "Cold builds up %s%% slower",
         "item.scryhatfathoms.gear.sight": "See %s%% further underwater",

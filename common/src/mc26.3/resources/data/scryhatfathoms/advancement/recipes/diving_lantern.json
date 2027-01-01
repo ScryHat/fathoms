@@ -1,0 +1,32 @@
+{
+	"parent": "minecraft:recipes/root",
+	"criteria": {
+		"has_part": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{
+						"items": "minecraft:prismarine_crystals"
+					}
+				]
+			}
+		},
+		"has_the_recipe": {
+			"trigger": "minecraft:recipe_unlocked",
+			"conditions": {
+				"recipes": "scryhatfathoms:diving_lantern"
+			}
+		}
+	},
+	"requirements": [
+		[
+			"has_the_recipe",
+			"has_part"
+		]
+	],
+	"rewards": {
+		"recipes": [
+			"scryhatfathoms:diving_lantern"
+		]
+	}
+}

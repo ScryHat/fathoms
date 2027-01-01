@@ -38,6 +38,12 @@ Kelp gear reaches the end of the Twilight. There is no gear for the layers below
   piece slows cold by 20%. Mask: three times the breath and a clearer view. Suit: the most armor. Leggings: faster mining
   underwater. Flippers: faster swimming, slower walking. All but the depth and the warmth also work in the Overworld.
 - **Bubble vents** refill your breath.
+- **Lights** go in either hand, so also in the offhand in place of a shield (use one to put it there). They never run out, other
+  players see their light, and they work in the Overworld too.
+  - **Diving Lantern**: lights up the area around you. Crafted from prismarine crystals (the chest beside a broken portal has
+    some), 2 copper ingots and 2 glass.
+  - **Bullseye Lantern**: lights up what you look at, up to 64 blocks away, and lets you see further through the water. Close
+    around you it stays dim. Crafted from a Diving Lantern, an amethyst shard and a copper ingot.
 
 ## Development
 Needs JDK 25. `-Pminecraft=<version>` picks the Minecraft version.
@@ -46,5 +52,8 @@ Needs JDK 25. `-Pminecraft=<version>` picks the Minecraft version.
 - Code that differs between versions is in `common/src/mc<version>`.
 - `python3 scripts/draw.py` draws the textures (needs Pillow).
 - `./gradlew build` builds the jars, `:fabric:runGametest` tests terrain and portals, `:fabric:runClientGametest` plays a
-  whole dive and takes screenshots. With the environment variable `FATHOMS_LOOK=1` it only takes pictures of each layer.
+  whole dive and takes screenshots. With the environment variable `FATHOMS_LOOK=1` it only takes pictures of each layer and
+  tests the lanterns, and with `FATHOMS_LOOK=lantern` only the lanterns.
+- The light of lanterns is only on the clients (`LanternLight.java`): the server and saved worlds never have it, so mobs don't
+  notice it and it can't stay behind.
 - The depths are in `Depths.java` and `scripts/generate.py`, and have to match. Changing the height of the world harms saved worlds.

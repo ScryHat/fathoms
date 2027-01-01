@@ -115,8 +115,8 @@ public enum DivingPiece {
 				EquipmentSlotGroup.bySlot(type.getSlot()));
 	}
 
-	private static Component line(String what, int number) {
-		return Component.translatable("item.scryhatfathoms.gear." + what, number)
+	static Component line(String what, Object... numbers) {
+		return Component.translatable("item.scryhatfathoms.gear." + what, numbers)
 				.withStyle(style -> style.withItalic(false).withColor(ChatFormatting.BLUE));
 	}
 }

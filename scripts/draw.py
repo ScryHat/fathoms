@@ -12,7 +12,7 @@ COLORS = {
     ".": (0, 0, 0, 0),
     "k": (20, 38, 24, 255), "d": (33, 66, 38, 255), "g": (52, 98, 50, 255), "l": (84, 138, 66, 255), "h": (128, 178, 88, 255),
     "b": (74, 46, 26, 255), "B": (122, 80, 46, 255), "o": (138, 104, 40, 255), "O": (206, 164, 74, 255),
-    "w": (44, 128, 150, 255), "W": (96, 190, 206, 255), "s": (206, 242, 244, 255),
+    "w": (44, 128, 150, 255), "W": (96, 190, 206, 255), "s": (206, 242, 244, 255), "y": (120, 232, 180, 255), "Y": (228, 255, 226, 255),
 }
 
 
@@ -48,6 +48,16 @@ def items():
         "................", "................", "..kkkk....kkkk..", "..kgdk....kdgk..", "..kbBk....kBbk..", "..kggk....kggk..",
         "..kglk....klgk..", ".kglldk..kdllgk.", ".khlgdk..kdglhk.", "kglhlgk..kglhlgk", "khglghk..khglghk", "klghglk..klghglk",
         "kdkdkdk..kdkdkdk", ".k.k.k....k.k.k.", "................", "................"])
+
+    sprite("diving_lantern", [
+        "................", "......oooo......", ".....o....o.....", ".....o....o.....", "....oOOOOOOo....", "...oOOssOOOOo...",
+        "...obbbbbbbbo...", "...oWsWyyWWWo...", "...oWsyYYyWWo...", "...oWWyYYyWWo...", "...oWWyYYyWWo...", "...oWWWyyWWWo...",
+        "...obbbbbbbbo...", "...oOOOOOOOOo...", "....oooooooo....", "................"])
+
+    sprite("bullseye_lantern", [
+        "................", ".......oooo.....", "......o....o....", "......o....o....", ".....oOOOOOOo...", "....oOOssOOOOo..",
+        "..oobbbbbbbbbo..", ".oOyWsWOOOOOOo..", ".oysYyWOOOOOOo..", ".oyYYYyOOsOOOo..", ".oyYYYyOOOOOOo..", ".oWyYyWOOOOOOo..",
+        "..oobbbbbbbbbo..", "....oOOOOOOOOo..", ".....oooooooo...", "................"])
 
 
 def equipment():

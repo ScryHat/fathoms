@@ -2,10 +2,14 @@ package com.scryhat.fathoms;
 
 import java.util.List;
 import java.util.function.BiConsumer;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.component.ItemLore;
+import net.minecraft.world.item.equipment.Equippable;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 
@@ -18,6 +22,10 @@ public final class Content {
 	public static Item suit;
 	public static Item leggings;
 	public static Item flippers;
+	/** Lights the area around whoever holds it. */
+	public static Item lantern;
+	/** Lights what its holder looks at. */
+	public static Item bullseye;
 
 	private Content() {
 	}
@@ -39,11 +47,23 @@ public final class Content {
 		suit = register(registry, DivingPiece.SUIT);
 		leggings = register(registry, DivingPiece.LEGGINGS);
 		flippers = register(registry, DivingPiece.FLIPPERS);
+		lantern = lantern(registry, "diving_lantern", "light");
+		bullseye = lantern(registry, "bullseye_lantern", "beam", LanternLight.BEAM);
+	}
+
+	/** Like a shield: using it puts it in the other hand. */
+	private static Item lantern(BiConsumer<Identifier, Item> registry, String name, String lore, Object... numbers) {
+		Identifier id = Fathoms.id(name);
+		Item item = new Item(new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id)).stacksTo(1)
+				.component(DataComponents.EQUIPPABLE, Equippable.builder(EquipmentSlot.OFFHAND).build())
+				.component(DataComponents.LORE, new ItemLore(List.of(DivingPiece.line(lore, numbers)))));
+		registry.accept(id, item);
+		return item;
 	}
 
 	/** In the order to show them in. */
 	public static List<Item> gear() {
-		return List.of(mask, suit, leggings, flippers);
+		return List.of(mask, suit, leggings, flippers, lantern, bullseye);
 	}
 
 	private static Item register(BiConsumer<Identifier, Item> registry, DivingPiece piece) {

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0
+- New: the Diving Lantern lights up the area around you, and the Bullseye Lantern lights up what you look at, much further away.
+  Both can be held in the offhand, never run out and can be seen by other players.
+- The chest beside a broken portal has prismarine crystals for a first lantern, and a Twilight ruin sometimes has a lantern.
+- Things close to you are clearer underwater.
+
 ## 0.2.0
 - No more surface or sky: water goes all the way up to a ceiling of ice.
 - A new sea floor with mountains, plains and trenches, down to about 1,000 blocks. No mountain comes closer than 100 blocks to the

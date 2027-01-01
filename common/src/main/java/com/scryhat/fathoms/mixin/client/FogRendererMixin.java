@@ -17,6 +17,6 @@ abstract class FogRendererMixin {
 			target = "Lnet/minecraft/client/player/LocalPlayer;getWaterVision()F"))
 	private float scryhatfathoms$darkDepths(float vision, @Local(argsOnly = true) Camera camera) {
 		return camera.entity() instanceof LivingEntity diver && Depths.isOcean(diver.level()) && !diver.hasEffect(MobEffects.NIGHT_VISION)
-				? vision * Depths.light(Depths.depth(diver)) : vision;
+				? Math.min(vision, 1) * Depths.light(Depths.depth(diver)) : Math.min(vision, 1);
 	}
 }

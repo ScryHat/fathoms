@@ -10,6 +10,7 @@
 		"ServerPlayerMixin"
 	],
 	"client": [
+		"client.ClientLevelMixin",
 		"client.FogRendererMixin",
 		"client.HudMixin",
 		"client.LocalPlayerMixin"

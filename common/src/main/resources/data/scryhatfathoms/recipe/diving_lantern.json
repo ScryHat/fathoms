@@ -1,0 +1,17 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"pattern": [
+		" C ",
+		"GPG",
+		" C "
+	],
+	"key": {
+		"C": "minecraft:copper_ingot",
+		"G": "minecraft:glass",
+		"P": "minecraft:prismarine_crystals"
+	},
+	"category": "equipment",
+	"result": {
+		"id": "scryhatfathoms:diving_lantern"
+	}
+}
