@@ -1,0 +1,131 @@
+{
+	"has_precipitation": false,
+	"temperature": 0.5,
+	"downfall": 0.5,
+	"effects": {
+		"water_color": "#12306e"
+	},
+	"attributes": {
+		"minecraft:audio/background_music": {
+			"default": {
+				"max_delay": 24000,
+				"min_delay": 12000,
+				"sound": "minecraft:music.under_water"
+			},
+			"underwater": {
+				"max_delay": 24000,
+				"min_delay": 12000,
+				"sound": "minecraft:music.under_water"
+			}
+		},
+		"minecraft:gameplay/natural_mob_spawns": {
+			"modifier": "overlay",
+			"argument": {
+				"spawn_costs": {},
+				"spawns_by_category": {
+					"monster": [
+						{
+							"type": "minecraft:drowned",
+							"weight": 10,
+							"count": {
+								"type": "minecraft:uniform",
+								"min_inclusive": 1,
+								"max_inclusive": 2
+							}
+						}
+					],
+					"underground_water_creature": [
+						{
+							"type": "minecraft:glow_squid",
+							"weight": 20,
+							"count": {
+								"type": "minecraft:uniform",
+								"min_inclusive": 2,
+								"max_inclusive": 4
+							}
+						}
+					],
+					"water_ambient": [
+						{
+							"type": "minecraft:salmon",
+							"weight": 5,
+							"count": {
+								"type": "minecraft:uniform",
+								"min_inclusive": 1,
+								"max_inclusive": 3
+							}
+						}
+					],
+					"water_creature": [
+						{
+							"type": "minecraft:squid",
+							"weight": 6,
+							"count": {
+								"type": "minecraft:uniform",
+								"min_inclusive": 1,
+								"max_inclusive": 4
+							}
+						},
+						{
+							"type": "minecraft:nautilus",
+							"weight": 3,
+							"count": 1
+						}
+					]
+				}
+			}
+		},
+		"minecraft:visual/fog_color": "#020a18",
+		"minecraft:visual/sky_color": "#020a18",
+		"minecraft:visual/fog_start_distance": 0.0,
+		"minecraft:visual/fog_end_distance": 48.0,
+		"minecraft:visual/water_fog_color": "#020a18",
+		"minecraft:visual/water_fog_end_distance": 48.0,
+		"minecraft:visual/ambient_light_color": "#0c141c"
+	},
+	"carvers": [],
+	"features": [
+		[],
+		[],
+		[],
+		[],
+		[],
+		[],
+		[
+			"minecraft:ore_dirt",
+			"minecraft:ore_gravel",
+			"minecraft:ore_granite_upper",
+			"minecraft:ore_granite_lower",
+			"minecraft:ore_diorite_upper",
+			"minecraft:ore_diorite_lower",
+			"minecraft:ore_andesite_upper",
+			"minecraft:ore_andesite_lower",
+			"minecraft:ore_tuff",
+			"minecraft:ore_coal_upper",
+			"minecraft:ore_coal_lower",
+			"minecraft:ore_iron_upper",
+			"minecraft:ore_iron_middle",
+			"minecraft:ore_iron_small",
+			"minecraft:ore_gold",
+			"minecraft:ore_gold_lower",
+			"minecraft:ore_redstone",
+			"minecraft:ore_redstone_lower",
+			"minecraft:ore_diamond",
+			"minecraft:ore_diamond_medium",
+			"minecraft:ore_diamond_large",
+			"minecraft:ore_diamond_buried",
+			"minecraft:ore_lapis",
+			"minecraft:ore_lapis_buried",
+			"minecraft:ore_copper"
+		],
+		[],
+		[],
+		[
+			"scryhatfathoms:glow_patch",
+			"scryhatfathoms:vent_twilight"
+		],
+		[
+			"scryhatfathoms:ceiling"
+		]
+	]
+}

@@ -1,5 +1,5 @@
 {
-	"has_precipitation": true,
+	"has_precipitation": false,
 	"temperature": 0.5,
 	"downfall": 0.5,
 	"effects": {
@@ -76,6 +76,10 @@
 				}
 			}
 		},
+		"minecraft:visual/fog_color": "#0b6f8c",
+		"minecraft:visual/sky_color": "#0b6f8c",
+		"minecraft:visual/fog_start_distance": 0.0,
+		"minecraft:visual/fog_end_distance": 120.0,
 		"minecraft:visual/water_fog_color": "#0b6f8c",
 		"minecraft:visual/water_fog_end_distance": 120.0,
 		"minecraft:visual/ambient_light_color": "#3c5660"
@@ -123,6 +127,9 @@
 			"minecraft:sea_pickle",
 			"scryhatfathoms:coral_garden",
 			"scryhatfathoms:vent_shallows"
+		],
+		[
+			"scryhatfathoms:ceiling"
 		]
 	]
 }

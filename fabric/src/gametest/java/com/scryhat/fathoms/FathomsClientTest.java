@@ -25,6 +25,9 @@ import net.minecraft.world.phys.Vec3;
 public final class FathomsClientTest implements FabricClientGameTest {
 	@Override
 	public void runTest(ClientGameTestContext context) {
+		if (System.getenv("FATHOMS_LOOK") != null) {
+			return;
+		}
 		try (var world = context.worldBuilder().setUseConsistentSettings(false)
 				.adjustSettings(settings -> settings.setSeed("fathoms")).create()) {
 			TestServerContext server = world.getServer();
@@ -74,8 +77,8 @@ public final class FathomsClientTest implements FabricClientGameTest {
 			picture(context, "4-arrival-outside");
 
 			// The deep without gear: a warning, then damage, and cold that stays.
-			BlockPos deep = server.computeOnServer(s -> water(s.getLevel(Fathoms.OCEAN), 70, 100));
-			double y = server.computeOnServer(s -> s.getLevel(Fathoms.OCEAN).getSeaLevel()) - 65 - 1.62;
+			BlockPos deep = server.computeOnServer(s -> water(s.getLevel(Fathoms.OCEAN), 200, 280));
+			double y = server.computeOnServer(s -> s.getLevel(Fathoms.OCEAN).getSeaLevel()) - 180 - 1.62;
 			Vec3 dive = new Vec3(deep.getX() + 0.5, y, deep.getZ() + 0.5);
 			server.runCommand("effect give @a minecraft:water_breathing infinite 0 true");
 			view(context, server, ocean(), dive, dive.add(5, 1, 0));

@@ -7,6 +7,10 @@
 		{
 			"structure": "scryhatfathoms:ruin_twilight",
 			"weight": 1
+		},
+		{
+			"structure": "scryhatfathoms:ruin_deep",
+			"weight": 1
 		}
 	],
 	"placement": {

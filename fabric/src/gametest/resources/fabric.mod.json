@@ -9,7 +9,7 @@
 			"com.scryhat.fathoms.FathomsGameTests"
 		],
 		"fabric-client-gametest": [
-			"com.scryhat.fathoms.FathomsClientTest"
+			"com.scryhat.fathoms.FathomsClientTest", "com.scryhat.fathoms.FathomsLookTest"
 		]
 	},
 	"mixins": [

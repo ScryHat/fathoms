@@ -1,0 +1,7 @@
+{
+	"type": "minecraft:fill_layer",
+	"height": 1056,
+	"state": {
+		"id": "scryhatfathoms:ice_ceiling"
+	}
+}

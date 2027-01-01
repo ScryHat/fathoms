@@ -1,5 +1,5 @@
 {
-	"has_precipitation": true,
+	"has_precipitation": false,
 	"temperature": 0.5,
 	"downfall": 0.5,
 	"effects": {
@@ -84,6 +84,10 @@
 				}
 			}
 		},
+		"minecraft:visual/fog_color": "#04162e",
+		"minecraft:visual/sky_color": "#04162e",
+		"minecraft:visual/fog_start_distance": 0.0,
+		"minecraft:visual/fog_end_distance": 72.0,
 		"minecraft:visual/water_fog_color": "#04162e",
 		"minecraft:visual/water_fog_end_distance": 72.0,
 		"minecraft:visual/ambient_light_color": "#16232e"
@@ -131,6 +135,9 @@
 			"scryhatfathoms:kelp_forest",
 			"scryhatfathoms:glow_patch",
 			"scryhatfathoms:vent_twilight"
+		],
+		[
+			"scryhatfathoms:ceiling"
 		]
 	]
 }

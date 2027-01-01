@@ -13,6 +13,8 @@ import net.minecraft.world.level.material.PushReaction;
 /** The blocks and items of the mod. Each loader calls the register methods at its own time. */
 public final class Content {
 	public static PortalBlock portal;
+	/** Over all of the ocean. The game must not take it for the sea floor, so it isn't a solid block by its rules. */
+	public static Block ceiling;
 	public static Item mask;
 	public static Item suit;
 	public static Item leggings;
@@ -26,6 +28,11 @@ public final class Content {
 		portal = new PortalBlock(Versioned.glassSounds(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, id))
 				.noCollision().strength(-1.0F).lightLevel(state -> 11).pushReaction(PushReaction.IMMOVEABLE)));
 		registry.accept(id, portal);
+		id = Fathoms.id("ice_ceiling");
+		ceiling = new Block(Versioned.glassSounds(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, id))
+				.strength(-1.0F, 3600000.0F).noOcclusion().forceSolidOff().noLootTable().isValidSpawn((state, level, pos, type) -> false)
+				.friction(0.98F).pushReaction(PushReaction.IMMOVEABLE)));
+		registry.accept(id, ceiling);
 	}
 
 	public static void registerItems(BiConsumer<Identifier, Item> registry) {

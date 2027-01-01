@@ -103,7 +103,7 @@ public final class Portals extends SavedData {
 		}
 		if (exit == null) {
 			BlockPos near = other.getWorldBorder().clampToBounds(ring.corner());
-			exit = Depths.isOcean(other) ? Arrival.ruin(other, near) : plainRing(other, near);
+			exit = Depths.isOcean(other) ? Arrival.ruin(other, near, portals.isKnown(other) && Arrival.isDeep(other, near)) : plainRing(other, near);
 			if (exit == null) {
 				return null;
 			}
@@ -113,6 +113,11 @@ public final class Portals extends SavedData {
 		BlockPos ticket = exit.corner();
 		return new TeleportTransition(other, exit.standing(), Vec3.ZERO, 0, 0, Relative.ROTATION,
 				TeleportTransition.PLAY_PORTAL_SOUND.then(traveler -> traveler.placePortalTicket(ticket)));
+	}
+
+	/** Whether anyone came to this world before. The first trip always ends where divers can look around. */
+	private boolean isKnown(ServerLevel level) {
+		return links.stream().anyMatch(link -> link.from.dimension().equals(level.dimension()));
 	}
 
 	private @Nullable PortalRing linked(GlobalPos here, ServerLevel other) {

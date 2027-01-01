@@ -30,7 +30,7 @@ public enum DivingPiece {
 	FLIPPERS(ArmorType.BOOTS);
 
 	/** How many blocks deeper each piece lets its wearer go. */
-	public static final int DEPTH = 20;
+	public static final int DEPTH = 40;
 	/** How much slower each piece makes cold build up. */
 	public static final float WARMTH = 0.2F;
 	/** Gear only slows the cold. No set may ever stop it. */

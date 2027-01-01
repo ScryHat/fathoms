@@ -24,19 +24,15 @@
 			},
 			"destroy_on_leave": true
 		},
-		"minecraft:gameplay/respawn_anchor_works": false,
-		"minecraft:visual/cloud_color": "#ccffffff",
-		"minecraft:visual/cloud_height": 230.0,
-		"minecraft:visual/fog_color": "#b8dcf0",
-		"minecraft:visual/sky_color": "#6fb4e8"
+		"minecraft:gameplay/respawn_anchor_works": false
 	},
 	"coordinate_scale": 1.0,
 	"default_clock": "minecraft:overworld",
 	"has_ceiling": false,
 	"has_ender_dragon_fight": false,
 	"has_skylight": true,
-	"height": 1152,
-	"logical_height": 1152,
+	"height": 1072,
+	"logical_height": 1072,
 	"min_y": -896,
 	"infiniburn": "#minecraft:infiniburn_overworld",
 	"monster_spawn_block_light_limit": 0,
@@ -45,5 +41,6 @@
 		"min_inclusive": 0,
 		"max_inclusive": 7
 	},
+	"skybox": "none",
 	"timelines": "#minecraft:in_overworld"
 }

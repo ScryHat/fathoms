@@ -15,10 +15,10 @@ ID = "scryhatfathoms"
 DATA_VERSION = 5136
 
 SEA_LEVEL = 160
-# Room for about 1,000 blocks of water, though the ground fills most of it for now. Changing this later harms saved worlds.
+# Room for about 1,000 blocks of water, up to an ice ceiling. Changing this later harms saved worlds.
 # Depths.java has the same numbers.
 MIN_Y = -896
-HEIGHT = 1152
+HEIGHT = 1072
 
 
 def write(path, data):
@@ -48,13 +48,19 @@ def mul(left, right):
     return {"type": "minecraft:mul", "left": left, "right": right}
 
 
-# Where the sea floor is, by the "continents" noise: about half of the ocean is Shallows. Divided by 64, like all density here.
-FLOOR = [(-1.0, 42), (-0.45, 50), (-0.16, 72), (-0.03, 112), (0.03, 126), (0.25, 136), (0.8, 148)]
-SHALLOWS_FROM = 0.0
+# The height of the sea floor: mountains, wide plains far below, and trenches. No peak comes closer than 100 blocks to the ice.
+FLOOR = [(-0.9, -850), (-0.55, -770), (-0.42, -560), (-0.1, -500), (0.05, -380), (0.2, -200), (0.3, -90), (0.42, 14), (0.55, 34),
+         (0.9, 44)]
+# Where each layer ends, as y. They go by height alone: over a trench, the water near the ice is still Shallows.
+LAYERS = [("shallows", SEA_LEVEL - 140), ("twilight", SEA_LEVEL - 300), ("deep", SEA_LEVEL - 600), ("trench", MIN_Y)]
 
 
 def terrain():
-    write(f"{ID}/worldgen/density_function/regions.json", {"type": "minecraft:cache", "input": noise("continentalness", 0.9)})
+    # Large regions, and single mountains that can rise from any of them.
+    write(f"{ID}/worldgen/density_function/regions.json", {"type": "minecraft:cache", "input": add(
+        noise("continentalness", 0.9),
+        {"type": "minecraft:spline", "spline": {"coordinate": noise("ridge", 0.4), "points": [
+            {"location": at, "value": value, "derivative": 0.0} for at, value in ((-0.1, 0.0), (0.3, 0.35), (0.8, 0.8))]}})})
     floor = {"type": "minecraft:spline", "spline": {
         "coordinate": mod("regions"),
         "points": [{"location": at, "value": y / 64, "derivative": 0.0} for at, y in FLOOR],
@@ -63,7 +69,7 @@ def terrain():
     hills = mul(noise("erosion", 3.0), 0.11)
     crags = mul({"type": "minecraft:noise", "noise": "minecraft:cave_cheese", "xz_scale": 0.9, "y_scale": 0.9},
                 {"type": "minecraft:spline", "spline": {"coordinate": mod("regions"), "points": [
-                    {"location": -0.2, "value": 0.42, "derivative": 0.0}, {"location": 0.05, "value": 0.1, "derivative": 0.0}]}})
+                    {"location": 0.3, "value": 0.42, "derivative": 0.0}, {"location": 0.5, "value": 0.1, "derivative": 0.0}]}})
     top = MIN_Y + HEIGHT
     height = {"type": "minecraft:gradient", "axis": "y", "from_coordinate": MIN_Y, "from_value": -MIN_Y / 64,
               "to_coordinate": top, "to_value": -top / 64}
@@ -72,6 +78,8 @@ def terrain():
     final = add({"type": "minecraft:squeeze", "input": {"type": "minecraft:upscale", "input": density,
                                                         "x": linear(4), "y": linear(8), "z": linear(4)}},
                 {"type": "minecraft:beardifier"})
+    layer = {"type": "minecraft:gradient", "axis": "y", "from_coordinate": MIN_Y, "from_value": MIN_Y / 512, "to_coordinate": top,
+             "to_value": top / 512}
     block = lambda name: {"type": "minecraft:block", "result_state": f"minecraft:{name}"}
     when = lambda condition, then: {"type": "minecraft:condition", "if_true": condition, "then_run": then}
     patch = lambda low, high: {"type": "minecraft:noise_threshold", "noise": "minecraft:surface", "min_threshold": low,
@@ -102,7 +110,7 @@ def terrain():
         "material_rule": rules,
         "noise": {"min_y": MIN_Y, "height": HEIGHT},
         "noise_router": {
-            "chunk_surface_level": 0.0, "continents": mod("regions"), "depth": 0.0, "erosion": 0.0, "ridges": 0.0,
+            "chunk_surface_level": 0.0, "continents": layer, "depth": 0.0, "erosion": 0.0, "ridges": 0.0,
             "temperature": 0.0, "vegetation": 0.0, "final_density": final,
         },
         "spawn_target": [],
@@ -115,8 +123,8 @@ def terrain():
             "type": "minecraft:noise",
             "settings": mod("fathoms"),
             "biome_source": {"type": "minecraft:multi_noise", "biomes": [
-                {"biome": mod("twilight"), "parameters": climate(-2.0, SHALLOWS_FROM)},
-                {"biome": mod("shallows"), "parameters": climate(SHALLOWS_FROM, 2.0)},
+                {"biome": mod(name), "parameters": climate(bottom / 512, above / 512)}
+                for (name, bottom), above in zip(LAYERS, [1024, *(bottom for _, bottom in LAYERS)])
             ]},
         },
     })
@@ -129,10 +137,6 @@ def terrain():
             "minecraft:gameplay/bed_rule": bed,
             "minecraft:gameplay/straw_bed_rule": bed | {"can_set_spawn": "never", "destroy_on_leave": True},
             "minecraft:gameplay/respawn_anchor_works": False,
-            "minecraft:visual/cloud_color": "#ccffffff",
-            "minecraft:visual/cloud_height": 230.0,
-            "minecraft:visual/fog_color": "#b8dcf0",
-            "minecraft:visual/sky_color": "#6fb4e8",
         },
         "coordinate_scale": 1.0,
         "default_clock": "minecraft:overworld",
@@ -145,6 +149,8 @@ def terrain():
         "infiniburn": "#minecraft:infiniburn_overworld",
         "monster_spawn_block_light_limit": 0,
         "monster_spawn_light_level": {"type": "minecraft:uniform", "min_inclusive": 0, "max_inclusive": 7},
+        # There is no sky, only ice.
+        "skybox": "none",
         "timelines": "#minecraft:in_overworld",
     })
 
@@ -167,7 +173,7 @@ def biome(name, water, fog, fog_end, ambient, spawns, vegetation):
         "ore_iron_middle", "ore_iron_small", "ore_gold", "ore_gold_lower", "ore_redstone", "ore_redstone_lower", "ore_diamond",
         "ore_diamond_medium", "ore_diamond_large", "ore_diamond_buried", "ore_lapis", "ore_lapis_buried", "ore_copper")]
     write(f"{ID}/worldgen/biome/{name}.json", {
-        "has_precipitation": True,
+        "has_precipitation": False,
         "temperature": 0.5,
         "downfall": 0.5,
         "effects": {"water_color": water},
@@ -175,12 +181,17 @@ def biome(name, water, fog, fog_end, ambient, spawns, vegetation):
             "minecraft:audio/background_music": {"default": music, "underwater": music},
             "minecraft:gameplay/natural_mob_spawns": {
                 "modifier": "overlay", "argument": {"spawn_costs": {}, "spawns_by_category": spawns}},
+            # Also for who looks out of a window.
+            "minecraft:visual/fog_color": fog,
+            "minecraft:visual/sky_color": fog,
+            "minecraft:visual/fog_start_distance": 0.0,
+            "minecraft:visual/fog_end_distance": fog_end,
             "minecraft:visual/water_fog_color": fog,
             "minecraft:visual/water_fog_end_distance": fog_end,
             "minecraft:visual/ambient_light_color": ambient,
         },
         "carvers": [],
-        "features": [[], [], [], [], [], [], ores, [], [], vegetation],
+        "features": [[], [], [], [], [], [], ores, [], [], vegetation, [mod("ceiling")]],
     })
 
 
@@ -196,6 +207,20 @@ def biomes():
         "water_ambient": [spawn("cod", 10, 3, 6), spawn("salmon", 10, 1, 5)],
         "water_creature": [spawn("squid", 6, 1, 4), spawn("nautilus", 3, 1, 1)],
     }, ["minecraft:seagrass_deep_cold", "minecraft:kelp_cold", mod("kelp_forest"), mod("glow_patch"), mod("vent_twilight")])
+
+    biome("deep", "#12306e", "#020a18", 48.0, "#0c141c", {
+        "monster": [spawn("drowned", 10, 1, 2)],
+        "underground_water_creature": [spawn("glow_squid", 20, 2, 4)],
+        "water_ambient": [spawn("salmon", 5, 1, 3)],
+        "water_creature": [spawn("squid", 6, 1, 4), spawn("nautilus", 3, 1, 1)],
+    }, [mod("glow_patch"), mod("vent_twilight")])
+    biome("trench", "#0a1a44", "#01040a", 32.0, "#070b10", {
+        "monster": [spawn("drowned", 10, 2, 4)],
+        "underground_water_creature": [spawn("glow_squid", 10, 1, 2)],
+    }, [mod("glow_patch")])
+    write(f"{ID}/worldgen/feature/ceiling.json", {"type": "minecraft:fill_layer", "height": SEA_LEVEL - MIN_Y,
+                                                  "state": {"id": mod("ice_ceiling")}})
+    write(f"{ID}/worldgen/placed_feature/ceiling.json", {"feature": mod("ceiling"), "placement": []})
 
     here = [{"type": "minecraft:in_square"}, {"type": "minecraft:heightmap", "heightmap": "OCEAN_FLOOR"}]
     in_water = {"type": "minecraft:block_predicate_filter",
@@ -222,7 +247,7 @@ def biomes():
         "allowed_placement": {"type": "minecraft:matching_blocks", "blocks": "minecraft:water"},
         "layers": [
             {"height": 1, "provider": {"id": "minecraft:soul_sand"}},
-            {"height": 400, "provider": {"id": "minecraft:bubble_column", "properties": {"drag": "false"}}},
+            {"height": 1000, "provider": {"id": "minecraft:bubble_column", "properties": {"drag": "false"}}},
         ]})
     for name, chance in (("shallows", 9), ("twilight", 5)):
         placed(f"vent_{name}", mod("vent"), {"type": "minecraft:rarity_filter", "chance": chance}, *here, in_water, rooted)
@@ -411,6 +436,7 @@ def structure(name, pools, biomes, spacing, separation, salt):
 
 def ruins():
     ruin("ruin/arrival", STONE, "arrival", 1, portal=True)
+    ruin("ruin/arrival_deep", DEEP, "twilight", 11, portal=True)
     ruin("ruin/shallows_1", STONE, "shallows", 2)
     ruin("ruin/shallows_2", STONE, "shallows", 3)
     ruin("ruin/shallows_flooded", STONE, "shallows", 4, broken=True)
@@ -426,13 +452,16 @@ def ruins():
                                  mod("shallows"), 7, 3, 561237811)
     twilight, _ = structure("ruin_twilight", [("ruin/twilight_1", 3), ("ruin/twilight_2", 3), ("ruin/twilight_flooded", 2)],
                             mod("twilight"), 7, 3, 561237811)
-    write(f"{ID}/worldgen/structure_set/ruins.json", {"structures": [shallows, twilight], "placement": spread})
+    deep, _ = structure("ruin_deep", [("ruin/twilight_1", 1), ("ruin/twilight_2", 1), ("ruin/twilight_flooded", 4)],
+                        "#" + mod("dark"), 7, 3, 561237811)
+    write(f"{ID}/tags/worldgen/biome/dark.json", {"values": [mod("deep"), mod("trench")]})
+    write(f"{ID}/worldgen/structure_set/ruins.json", {"structures": [shallows, twilight, deep], "placement": spread})
     cold, spread = structure("broken_portal_cold", [("portal/cold_1", 1), ("portal/cold_2", 1)],
                              "#minecraft:has_structure/ocean_ruin_cold", 28, 10, 902417733)
     warm, _ = structure("broken_portal_warm", [("portal/warm_1", 1)], "#minecraft:has_structure/ocean_ruin_warm", 28, 10, 902417733)
     write(f"{ID}/worldgen/structure_set/broken_portals.json", {"structures": [cold, warm], "placement": spread})
     write(f"{ID}/tags/worldgen/structure/broken_portal.json", {"values": [mod("broken_portal_cold"), mod("broken_portal_warm")]})
-    write(f"{ID}/tags/worldgen/structure/ruin.json", {"values": [mod("ruin_shallows"), mod("ruin_twilight")]})
+    write(f"{ID}/tags/worldgen/structure/ruin.json", {"values": [mod("ruin_shallows"), mod("ruin_twilight"), mod("ruin_deep")]})
 
 
 # ---------------------------------------------------------------- loot
@@ -523,7 +552,13 @@ def rules():
         asset(f"models/block/portal_{axis}", {
             "textures": {"particle": mod("block/portal"), "portal": mod("block/portal")},
             "elements": [{"from": low, "to": high, "faces": {face: {"uv": [0, 0, 16, 16], "texture": "#portal"} for face in faces}}]})
+    asset("blockstates/ice_ceiling", {"variants": {"": {"model": mod("block/ice_ceiling")}}})
+    # No sides, because nobody sees them and the ceiling is everywhere.
+    asset("models/block/ice_ceiling", {
+        "textures": {"particle": "minecraft:block/packed_ice", "ice": "minecraft:block/packed_ice"},
+        "elements": [{"from": [0, 0, 0], "to": [16, 16, 16], "faces": {face: {"texture": "#ice"} for face in ("down", "up")}}]})
     asset("lang/en_us", {
+        "block.scryhatfathoms.ice_ceiling": "Ice Ceiling",
         "block.scryhatfathoms.portal": "Ocean Portal",
         "item.scryhatfathoms.kelp_mask": "Kelp Mask",
         "item.scryhatfathoms.kelp_suit": "Kelp Suit",

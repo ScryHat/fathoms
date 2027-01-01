@@ -33,12 +33,14 @@ public final class Dive {
 	public static final int WARNING = 100;
 	private static final int PRESSURE_EVERY = 20;
 	/** Every this many blocks too deep, pressure hurts for half a heart more. */
-	private static final int PRESSURE_STEP = 10;
+	private static final int PRESSURE_STEP = 20;
 
 	/** Ticks until someone without gear is fully cold, right where the cold starts. */
 	private static final int COLD_AFTER = 900;
-	/** Every this many blocks further down, it is as much colder again: twice as cold at 80 deep, three times at 120. */
-	private static final double COLDER_EVERY = 40;
+	/** Every this many blocks further down, it is as much colder again: twice as cold at 220 deep, three times at 300. */
+	private static final double COLDER_EVERY = 80;
+	/** And in the Deep and below, where it would be too much otherwise. */
+	private static final double DEEP_COLDER_EVERY = 233;
 	private static final int COLD_EVERY = 40;
 	/** Ticks to warm up fully at a fire, and by itself where it isn't cold. */
 	private static final int WARM_AFTER = 100;
@@ -126,7 +128,7 @@ public final class Dive {
 
 	/** How cold the water is, compared with where the cold starts. */
 	static float coldness(double depth) {
-		return (float) (1 + (depth - Depths.SHALLOWS) / COLDER_EVERY);
+		return (float) (1 + (Math.min(depth, Depths.DEEP) - Depths.SHALLOWS) / COLDER_EVERY + Math.max(0, depth - Depths.DEEP) / DEEP_COLDER_EVERY);
 	}
 
 	private static boolean isWarm(ServerLevel level, BlockPos around) {

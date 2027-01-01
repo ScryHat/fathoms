@@ -14,7 +14,7 @@
 			}
 		},
 		{
-			"height": 400,
+			"height": 1000,
 			"provider": {
 				"id": "minecraft:bubble_column",
 				"properties": {

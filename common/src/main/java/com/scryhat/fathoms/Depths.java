@@ -11,7 +11,13 @@ public final class Depths {
 	public static final int SEA_LEVEL = 160;
 	public static final int MIN_Y = -896;
 	/** How deep anyone can go without gear, and where the cold starts. The terrain in scripts/generate.py fits it. */
-	public static final int SHALLOWS = 40;
+	public static final int SHALLOWS = 140;
+
+	/** Where the Deep starts, which is as far as Kelp gear goes. */
+	public static final int DEEP = 300;
+
+	private static final double BRIGHT = 60;
+	public static final int TRENCH = 600;
 
 	private Depths() {
 	}
@@ -23,6 +29,12 @@ public final class Depths {
 	/** Blocks from the surface to the eyes. */
 	public static double depth(LivingEntity entity) {
 		return entity.level().getSeaLevel() - entity.getEyeY();
+	}
+
+	/** How much of the light from above is left, from 1 down to where it starts to fade, to 0 where the Trench starts. */
+	public static float light(double depth) {
+		double left = Math.clamp((TRENCH - depth) / (TRENCH - BRIGHT), 0, 1);
+		return (float) (left * left);
 	}
 
 	public static int limit(LivingEntity entity) {

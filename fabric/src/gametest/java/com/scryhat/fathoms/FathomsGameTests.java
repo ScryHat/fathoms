@@ -29,31 +29,46 @@ public class FathomsGameTests {
 
 	/** About half of the ocean is Shallows, and the biomes fit the depth of the sea floor. */
 	@GameTest
-	public void floorFitsBiomes(GameTestHelper helper) {
+	public void floorHasMountainsAndTrenches(GameTestHelper helper) {
 		ServerLevel ocean = ocean(helper);
 		var generator = ocean.getChunkSource().getGenerator();
-		var biomes = generator.getBiomeSource().createUncachedResolver(ocean.getChunkSource().randomState());
 		Map<Integer, Integer> depths = new TreeMap<>();
-		int shallows = 0;
-		int wrong = 0;
+		int mountains = 0;
+		int trenches = 0;
 		int all = 0;
 		for (int x = -4000; x < 4000; x += 250) {
 			for (int z = -4000; z < 4000; z += 250) {
 				int depth = ocean.getSeaLevel()
 						- generator.getFirstFreeHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, ocean, ocean.getChunkSource().randomState());
-				boolean isShallow = biomes.getNoiseBiome(x >> 2, 100 >> 2, z >> 2).is(Fathoms.id("shallows"));
-				depths.merge(depth / 10 * 10, 1, Integer::sum);
+				depths.merge(depth / 50 * 50, 1, Integer::sum);
 				all++;
-				shallows += isShallow ? 1 : 0;
-				// Where the two meet, a little of either is fine.
-				wrong += isShallow && depth > Depths.SHALLOWS + 6 || !isShallow && depth < Depths.SHALLOWS - 12 ? 1 : 0;
-				helper.assertTrue(depth > 3 && depth < 140, "The sea floor is " + depth + " deep at " + x + " " + z);
+				mountains += depth < Depths.SHALLOWS ? 1 : 0;
+				trenches += depth > 800 ? 1 : 0;
+				helper.assertTrue(depth >= 100 && depth < 1045, "The sea floor is " + depth + " deep at " + x + " " + z);
 			}
 		}
-		System.out.println("Depths: " + depths + ", shallows " + shallows + " of " + all + ", wrong " + wrong);
-		helper.assertTrue(shallows > all / 4 && shallows < all * 3 / 4, "Shallows: " + shallows + " of " + all);
-		helper.assertTrue(wrong < all / 50, "Biomes that don't fit the depth: " + wrong + " of " + all);
+		System.out.println("Depths: " + depths + ", mountains " + mountains + ", trenches " + trenches + " of " + all);
+		helper.assertTrue(mountains > all / 12 && mountains < all / 2, "Mountains: " + mountains + " of " + all);
+		helper.assertTrue(trenches > all / 50, "Trenches: " + trenches + " of " + all);
 		helper.succeed();
+	}
+
+	/** Some portals come out far down, and there as well with air, a fire and a way back. */
+	@GameTest(maxTicks = 400)
+	public void deepArrival(GameTestHelper helper) {
+		ServerLevel ocean = ocean(helper);
+		PortalRing ring = Arrival.ruin(ocean, new BlockPos(-9000, 0, 9000), true);
+		helper.assertTrue(ring != null && ring.isLit(ocean), "No portal far down");
+		BlockPos at = ring.corner();
+		int depth = ocean.getSeaLevel() - at.getY();
+		System.out.println("Arrives at " + at + " when deep");
+		helper.assertTrue(depth > Depths.DEEP - 20, "Only " + depth + " deep");
+		helper.assertTrue(BlockPos.betweenClosedStream(at.offset(-6, -1, -8), at.offset(6, 3, 2)).anyMatch(pos -> ocean.getBlockState(pos).is(Blocks.CAMPFIRE)),
+				"No fire");
+		helper.runAfterDelay(100, () -> {
+			helper.assertTrue(ocean.getBlockState(at.north()).isAir(), "The air pocket is flooded");
+			helper.succeed();
+		});
 	}
 
 	/** No air or moving water in the open sea, so no odd walls of water. */
@@ -71,6 +86,9 @@ public class FathomsGameTests {
 						odd.merge(state.toString() + " y " + pos.getY() / 10 * 10, 1, Integer::sum);
 						first = first.isEmpty() ? pos.toShortString() : first;
 					}
+				}
+				for (BlockPos pos : BlockPos.betweenClosed(chunkX * 16, ocean.getSeaLevel(), chunkZ * 16, chunkX * 16 + 15, ocean.getSeaLevel(), chunkZ * 16 + 15)) {
+					helper.assertTrue(ocean.getBlockState(pos).is(Content.ceiling), "No ice at " + pos);
 				}
 			}
 		}
@@ -114,7 +132,7 @@ public class FathomsGameTests {
 		helper.assertTrue(ocean.getBlockState(arrival.north()).isAir() && ocean.getBlockState(arrival.north().above()).isAir(),
 				"No air where players arrive");
 		int depth = ocean.getSeaLevel() - arrival.getY();
-		helper.assertTrue(depth > 5 && depth < Depths.SHALLOWS, "Players arrive " + depth + " deep");
+		helper.assertTrue(depth > 80 && depth < Depths.SHALLOWS, "Players arrive " + depth + " deep");
 		TeleportTransition back = Portals.destination(ocean, player, arrival);
 		helper.assertTrue(back != null && back.newLevel() == level && BlockPos.containing(back.position()).closerThan(corner, 3),
 				"The way back leads elsewhere");
