@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.10.1
+- Warm currents only stop the cold from building. Warming up needs a fire, as everywhere.
+
 ## 0.10.0
 - New swimming gear: Sharkskin holds to 500 blocks, Deepglow to 800 and Abyssal to 1,000. Each set is made from the one before it at a
   smithing table, with what Tiger Sharks, Snatchers, Anglerfish and Leviathans drop.

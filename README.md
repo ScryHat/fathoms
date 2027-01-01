@@ -93,8 +93,8 @@ it comes out of its wall), and the Snatcher has `grip` (how long it holds on), `
 - **Cold** builds in water below 140 blocks, and faster the deeper you are. Air stops it from building. A fire or something
   else hot within 3 blocks takes it away while you are out of the water. In the Shallows it fades slowly.
 - **Warm currents** are bubble columns. They come in pairs below the Shallows, three blocks wide: one over magma carries you
-  down, and one over soul sand carries you up, 20 blocks per second each. They let go 4 blocks above the magma. In one, cold goes
-  away and your breath refills, but pressure still counts. Columns that you build in this ocean do the same.
+  down, and one over soul sand carries you up, 20 blocks per second each. They let go 4 blocks above the magma. In one, cold
+  doesn't build and your breath refills, but pressure still counts. Columns that you build in this ocean do the same.
 - **Swimming gear** is worn instead of armor. Everything but the depth and the warmth also works in the Overworld. The table under
   Tuning has the numbers of each set.
   - **Mask**: uses less air.

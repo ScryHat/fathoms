@@ -10,6 +10,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.SmithingRecipeInput;
@@ -48,14 +49,16 @@ public final class CurrentTest implements FabricClientGameTest {
 			Current down = currents.stream().filter(Current::down).max((a, b) -> a.depth - b.depth).orElseThrow();
 			Current up = currents.stream().filter(current -> !current.down && current.floor.closerThan(down.floor, 40)).findFirst().orElseThrow();
 			wear(server, "abyssal");
-			ride(context, server, down, 60, "abyssal");
+			ride(context, server, down, 150, "abyssal");
 			context.takeScreenshot(TestScreenshotOptions.of("current-bottom"));
 			ride(context, server, up, up.depth - 3, "abyssal");
 			for (String[] piece : new String[][] {{"head", "helmet"}, {"chest", "suit"}, {"legs", "leggings"}, {"feet", "boots"}}) {
 				server.runCommand("item replace entity @a armor." + piece[0] + " with scryhatfathoms:copper_diving_" + piece[1]);
 			}
-			ride(context, server, down, 60, "copper suit");
+			ride(context, server, down, 150, "copper suit");
 			ride(context, server, up, up.depth - 3, "copper suit");
+
+			drops(context, server, down.floor);
 
 			// Pictures from beside one, where there is light.
 			server.runCommand("gamemode spectator @a");
@@ -64,6 +67,31 @@ public final class CurrentTest implements FabricClientGameTest {
 			server.runCommand("execute in " + Fathoms.OCEAN.identifier() + " run tp @a " + beside.getX() + " " + (top - 30) + " " + beside.getZ() + " 180 10");
 			context.waitTicks(200);
 			context.takeScreenshot(TestScreenshotOptions.of("current-beside").withSize(1280, 720));
+		}
+	}
+
+	/** Kills ten of each creature that leaves something for the gear. */
+	private static void drops(ClientGameTestContext context, TestServerContext server, BlockPos at) {
+		String[][] kinds = {{"tiger_shark", "shark_skin"}, {"snatcher", "snatcher_hide"}, {"anglerfish", "anglerfish_lure"}, {"leviathan", "leviathan_scale"}};
+		int[] least = {10, 10, 10, 40};
+		int[] most = {20, 10, 10, 60};
+		server.runCommand("gamemode creative @a");
+		to(server, at.offset(20, 0, 0), 60);
+		context.waitTicks(20);
+		for (int i = 0; i < kinds.length; i++) {
+			String kind = "scryhatfathoms:" + kinds[i][0];
+			for (int j = 0; j < 10; j++) {
+				server.runCommand("execute at @p run summon " + kind + " ~ ~ ~8");
+			}
+			server.runCommand("execute as @e[type=" + kind + "] run damage @s 10000 minecraft:player_attack by @p");
+			context.waitTicks(30);
+			String part = kinds[i][1];
+			int dropped = server.computeOnServer(s -> player(s).level().getEntitiesOfClass(ItemEntity.class, player(s).getBoundingBox().inflate(64),
+					item -> item.getItem().getItem().getDescriptionId().endsWith("." + part)).stream().mapToInt(item -> item.getItem().getCount()).sum());
+			say("ten " + kind + " leave " + dropped + " " + part);
+			int kindOf = i;
+			check(server, "wrong drops", s -> dropped >= least[kindOf] && dropped <= most[kindOf]);
+			server.runCommand("kill @e[type=minecraft:item]");
 		}
 	}
 
@@ -127,7 +155,7 @@ public final class CurrentTest implements FabricClientGameTest {
 				+ " blocks per second, cold " + cold + ", health " + health);
 		double speed = fastest;
 		check(server, "wrong speed", s -> speed > 17 && speed < 23);
-		check(server, "gets cold or hurt", s -> cold < 0.3F && health == 20);
+		check(server, "gets cold, warm or hurt", s -> (current.down ? Math.abs(cold - 0.3F) < 0.02F : cold > 0.15F && cold < 0.25F) && health == 20);
 		check(server, "doesn't get to the end", s -> current.down ? end - current.floor.getY() < 8 : top - end < 6);
 	}
 
