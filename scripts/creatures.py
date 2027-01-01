@@ -601,7 +601,7 @@ def paint_eel(name, face, pixel, local, at):
 
 # Width, height and the height of the spines on its back: a narrow neck, a heavy chest, a waist, hips, and then ever thinner to the
 # tail. Each part is 48 long and begins with a ring that is wider than the rest. The same width looks the same.
-LEVIATHAN_BODY = [(24, 28, 9), (52, 56, 30), (42, 44, 24), (26, 28, 10), (32, 34, 13), (20, 22, 9), (14, 16, 8), (10, 12, 7), (6, 8, 6)]
+LEVIATHAN_BODY = [(24, 28, 9), (52, 56, 84), (42, 44, 88), (26, 28, 74), (32, 34, 13), (20, 22, 9), (14, 16, 8), (10, 12, 7), (6, 8, 6)]
 
 
 def leviathan():
@@ -624,8 +624,8 @@ def leviathan():
     part = Bone("tail", (0, 0, 48), (0, 0, 0), [Box("leviathan_tail", 0, -26, -4, 0, 52, 46)])
     for index in range(len(LEVIATHAN_BODY) - 1, -1, -1):
         w, h, spines = LEVIATHAN_BODY[index]
-        fins = [fin(1, "left_fin", (23, 10, 6), (0, -0.1, 0.42), 88, 84), fin(-1, "right_fin", (23, 10, 6), (0, -0.1, 0.42), 88, 84)] if index == 1 \
-            else [fin(1, "left_back_fin", (14, 8, 6), (0, -0.15, 0.4), 48, 46), fin(-1, "right_back_fin", (14, 8, 6), (0, -0.15, 0.4), 48, 46)] \
+        fins = [fin(1, "left_fin", (23, 10, 6), (0, -0.1, 0.42), 130, 126), fin(-1, "right_fin", (23, 10, 6), (0, -0.1, 0.42), 130, 126)] if index == 1 \
+            else [fin(1, "left_back_fin", (14, 8, 6), (0, -0.15, 0.4), 72, 68), fin(-1, "right_back_fin", (14, 8, 6), (0, -0.15, 0.4), 72, 68)] \
             if index == 4 else []
         part = Bone(f"part{index}", (0, 0, 48 if index else 12), (0, 0, 0), [
             Box(f"leviathan_part{w}", -w / 2, 1 - h / 2, -2, w, h, 50),
@@ -645,6 +645,33 @@ def leviathan():
 LEVIATHAN_COLORS = [(8, 9, 16), (15, 18, 30), (23, 29, 45), (34, 44, 62), (50, 64, 82), (78, 92, 102), (116, 126, 124), (60, 104, 108),
                     (44, 10, 26), (84, 20, 36), (132, 40, 50), (212, 218, 198), (164, 172, 158)]
 LIGHT, LIGHT_EDGE = (176, 255, 236), (64, 196, 204)
+
+
+# How tall the sail on its back is, for each spine from its chest to its hips, 12 pixels apart. It goes over three parts of the body.
+# For each of these: where it begins, and how much lower its back is than that of the chest.
+SAIL = [56, 76, 84, 81, 74, 65, 56, 47, 38, 30, 22, 15, 9]
+SAIL_PARTS = {52: (0, 0), 42: (48, 6), 26: (96, 14)}
+
+
+def sail(z, up, width):
+    """Long spines that lean back, with skin between them that hangs in, and lights along the spines."""
+    begin, lower = SAIL_PARTS[width]
+    up -= lower
+    at = (begin + z - max(0, up) * 0.35) / 12
+    spine = round(at)
+    if not 0 <= at <= len(SAIL) - 1:
+        return None
+    if abs(at - spine) * 12 < (1.5 if up < SAIL[spine] * 0.5 else 1):
+        if up > SAIL[spine]:
+            return None
+        if up > 6 and (SAIL[spine] - up) % 16 < 2.5:
+            return (60, 104, 108), LIGHT
+        return (50, 64, 82)
+    low, high = SAIL[math.floor(at)], SAIL[math.ceil(at)]
+    top = low + (high - low) * (at % 1)
+    if up > top * (0.95 - 0.3 * abs(at - spine)):
+        return None
+    return (84, 20, 36) if up < top * 0.45 else (44, 10, 26)
 
 
 def webbed(out, back, long, root, rays):
@@ -711,7 +738,7 @@ def paint_leviathan(name, face, pixel, local, at):
     if name.endswith("fin"):
         if face not in ("top", "bottom"):
             return None
-        return webbed(abs(lx), lz, *((92, 15, 7) if "back" not in name else (50, 10, 5)))
+        return webbed(abs(lx), lz, *((138, 18, 8) if "back" not in name else (75, 12, 6)))
     if name.startswith("leviathan_fang"):
         return (164, 172, 158) if j < 3 and face not in ("top", "bottom") else (212, 218, 198)
     if "spines" in name:
@@ -719,15 +746,7 @@ def paint_leviathan(name, face, pixel, local, at):
             return None
         up = h - 1 - j
         if h > 20:
-            # A sail on its chest: long spines with skin between them, and lights at their ends.
-            at = (lz + 2 - up * 0.45) / 11
-            aside = abs(at - round(at))
-            top = h * (0.72 + 0.28 * random_at("sail", h, round(at)))
-            if aside * 11 < 1.1:
-                return None if up >= top else ((60, 104, 108), LIGHT) if up > top - 3 else (50, 64, 82)
-            if up > top * (0.9 - 0.7 * aside):
-                return None
-            return (84, 20, 36) if up < h * 0.4 else (44, 10, 26)
+            return sail(lz, up, int(name[len("leviathan_spines"):]))
         # One spine every 10 pixels, leaning back.
         along = (lz + 2 - up * 0.7) % 10
         if up > h * 0.35 and along > 3.2 - up * 0.12 or up >= h - int(lz + 2) // 10 % 2 * 3:
@@ -917,7 +936,7 @@ CREATURES = {
     "snatcher": ("Snatcher", snatcher, paint_snatcher, SNATCHER_COLORS, 128, 128, "Snatcher, a squid that hunts"),
     "anglerfish": ("Anglerfish", anglerfish, paint_angler, ANGLER_COLORS, 128, 64, "anglerfish"),
     "giant_eel": ("GiantEel", eel, paint_eel, EEL_COLORS, 256, 128, "giant eel"),
-    "leviathan": ("Leviathan", leviathan, paint_leviathan, LEVIATHAN_COLORS, 1024, 512, "leviathan"),
+    "leviathan": ("Leviathan", leviathan, paint_leviathan, LEVIATHAN_COLORS, 1024, 1024, "leviathan"),
 }
 EGGS = {"reef_shark": ((128, 119, 104), (78, 72, 72), (222, 216, 192), (236, 232, 214)),
         "tiger_shark": ((62, 76, 87), (24, 31, 39), (190, 194, 184), (200, 204, 190)),

@@ -71,13 +71,13 @@ public class CreatureLookTest implements FabricClientGameTest {
 	private static void leviathan(ClientGameTestContext context, TestServerContext server) {
 		Vec3 head = bend(context, server, 215);
 		server.runCommand("effect give @a minecraft:night_vision infinite 0 true");
-		picture(context, server, "leviathan-dark", head.add(-7, 4, -17), head.add(8, 0, 0));
+		picture(context, server, "leviathan-dark", head.add(-2, 4, -20), head.add(9, 1.5, 0));
 		leviathan(server, head, 90, SeaHunter.NOTICING, 1);
 		context.waitTicks(40);
-		picture(context, server, "leviathan-lit", head.add(5, 3, -18), head.add(13, 0, 0));
+		picture(context, server, "leviathan-lit", head.add(4, 4, -20), head.add(11, 1.5, 0));
 		leviathan(server, head, 90, SeaHunter.STRIKING, 1);
 		context.waitTicks(10);
-		picture(context, server, "leviathan-fins", head.add(-5, 7, -9), head.add(6, 0, 0));
+		picture(context, server, "leviathan-fins", head.add(-6, 7.5, -10), head.add(6, 1, 0));
 		picture(context, server, "leviathan-mouth", head.add(-9.5, 1, -2.5), head.add(0, 1.6, 0));
 		server.runCommand("effect clear @a");
 		context.runOnClient(client -> client.options.gamma().set(0.5));

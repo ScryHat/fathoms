@@ -1,7 +1,7 @@
 # Changelog
 
 ## 0.9.1
-- The Leviathan has a shape of its own: a huge head on a narrow neck, a heavy chest with a sail and big webbed fins, and a thin tail.
+- The Leviathan has a shape of its own: a huge head on a narrow neck, a heavy chest with huge webbed fins and a tall sail, and a thin tail.
   Its teeth are crooked, and lights run along its fins too.
 
 ## 0.9.0
