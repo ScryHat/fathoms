@@ -2,17 +2,25 @@
 """Writes the ocean itself (terrain, biomes, ruins), which is easier to change here than in the files the game reads.
 
 Run it from anywhere after a change: python3 scripts/generate.py. It needs nothing but Python. The result is checked in, in
-common/src/main/resources, in the format of Minecraft 26.4. Numbers the code also uses are in Depths.java.
+common/src: what all Minecraft versions read the same way in main/resources, and the rest in mc<version>/resources. Everything here
+is in the format of 26.4, and older.py converts it. Numbers the code also uses are in Depths.java.
 """
 import gzip
 import json
 import random
+import shutil
 import struct
 from pathlib import Path
 
-OUT = Path(__file__).resolve().parent.parent / "common/src/main/resources/data"
+import older
+
+SOURCE = Path(__file__).resolve().parent.parent / "common/src"
+OUT = SOURCE / "main/resources/data"
 ID = "scryhatfathoms"
-DATA_VERSION = 5136
+NEWEST = "26.4"
+DATA_VERSIONS = {"26.1": 4786, "26.2": 4903, "26.3": 5023, NEWEST: 5136}
+# What has changed between them.
+VERSIONED = ("worldgen", "dimension", "dimension_type", "loot_table", "advancement", "structure")
 
 SEA_LEVEL = 160
 # Room for about 1,000 blocks of water, up to an ice ceiling. Changing this later harms saved worlds.
@@ -21,8 +29,20 @@ MIN_Y = -896
 HEIGHT = 1072
 
 
+def data_folder(version):
+    return SOURCE / f"mc{version}/resources/data"
+
+
 def write(path, data):
-    file = OUT / path
+    if path.split("/")[1] not in VERSIONED:
+        save(OUT / path, data)
+        return
+    for version in DATA_VERSIONS:
+        name, content = (path, data) if version == NEWEST else older.convert(path, data, version)
+        save(data_folder(version) / name, content)
+
+
+def save(file, data):
     file.parent.mkdir(parents=True, exist_ok=True)
     file.write_text(json.dumps(data, indent="\t") + "\n")
 
@@ -280,11 +300,13 @@ class Template:
                 entry["nbt"] = nbt
             blocks.append(entry)
         states = [{"id": block} | ({"properties": dict(properties)} if properties else {}) for block, properties in palette]
-        root = {"DataVersion": DATA_VERSION, "size": list(self.size), "palette": states, "blocks": blocks, "entities": []}
-        file = OUT / f"{ID}/structure/{name}.nbt"
-        file.parent.mkdir(parents=True, exist_ok=True)
-        # No time in it, so that the same ruins give the same file.
-        file.write_bytes(gzip.compress(b"\x0a\x00\x00" + nbt_value(root), mtime=0))
+        root = {"size": list(self.size), "palette": states, "blocks": blocks, "entities": []}
+        for version, data_version in DATA_VERSIONS.items():
+            file = data_folder(version) / f"{ID}/structure/{name}.nbt"
+            file.parent.mkdir(parents=True, exist_ok=True)
+            # No time in it, so that the same ruins give the same file.
+            content = nbt_value(older.structure(root, data_version, version))
+            file.write_bytes(gzip.compress(b"\x0a\x00\x00" + content, mtime=0))
 
 
 def nbt_text(text):
@@ -589,6 +611,9 @@ def asset(path, data):
 
 
 if __name__ == "__main__":
+    # So that nothing stays from before.
+    for folder in map(data_folder, DATA_VERSIONS):
+        shutil.rmtree(folder, ignore_errors=True)
     rules()
     terrain()
     biomes()

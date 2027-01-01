@@ -1,6 +1,6 @@
 # Fathoms
 
-A Minecraft mod for **Fabric** and **NeoForge** that adds an ocean dimension. You reach it through broken portals on the sea
+A Minecraft mod (26.1 to 26.4, patches included) for **Fabric** and **NeoForge** that adds an ocean dimension. You reach it through broken portals on the sea
 floor. The deeper you dive, the more pressure and cold hurt, and diving gear lets you go further. It is built from one codebase
 with [Architectury](https://docs.architectury.dev/) (build tooling only: players don't need Architectury API).
 
@@ -42,7 +42,9 @@ Kelp gear reaches the end of the Twilight. There is no gear for the layers below
 ## Development
 Needs JDK 25. `-Pminecraft=<version>` picks the Minecraft version.
 
-- `python3 scripts/generate.py` writes all data files. `python3 scripts/draw.py` draws the textures (needs Pillow).
+- `python3 scripts/generate.py` writes all data files, in the format of each Minecraft version (`scripts/older.py` converts them).
+- Code that differs between versions is in `common/src/mc<version>`.
+- `python3 scripts/draw.py` draws the textures (needs Pillow).
 - `./gradlew build` builds the jars, `:fabric:runGametest` tests terrain and portals, `:fabric:runClientGametest` plays a
   whole dive and takes screenshots. With the environment variable `FATHOMS_LOOK=1` it only takes pictures of each layer.
 - The depths are in `Depths.java` and `scripts/generate.py`, and have to match. Changing the height of the world harms saved worlds.

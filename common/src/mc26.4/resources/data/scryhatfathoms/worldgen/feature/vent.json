@@ -1,0 +1,26 @@
+{
+	"type": "minecraft:block_column",
+	"direction": "up",
+	"prioritize_tip": false,
+	"allowed_placement": {
+		"type": "minecraft:matching_blocks",
+		"blocks": "minecraft:water"
+	},
+	"layers": [
+		{
+			"height": 1,
+			"provider": {
+				"id": "minecraft:soul_sand"
+			}
+		},
+		{
+			"height": 1000,
+			"provider": {
+				"id": "minecraft:bubble_column",
+				"properties": {
+					"drag": "false"
+				}
+			}
+		}
+	]
+}

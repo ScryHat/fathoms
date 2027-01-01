@@ -1,0 +1,18 @@
+{
+	"structures": [
+		{
+			"structure": "scryhatfathoms:broken_portal_cold",
+			"weight": 1
+		},
+		{
+			"structure": "scryhatfathoms:broken_portal_warm",
+			"weight": 1
+		}
+	],
+	"placement": {
+		"type": "minecraft:random_spread",
+		"spacing": 28,
+		"separation": 10,
+		"salt": 902417733
+	}
+}

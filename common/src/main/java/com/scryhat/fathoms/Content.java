@@ -8,7 +8,6 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockBehaviour;
-import net.minecraft.world.level.material.PushReaction;
 
 /** The blocks and items of the mod. Each loader calls the register methods at its own time. */
 public final class Content {
@@ -25,13 +24,13 @@ public final class Content {
 
 	public static void registerBlocks(BiConsumer<Identifier, Block> registry) {
 		Identifier id = Fathoms.id("portal");
-		portal = new PortalBlock(Versioned.glassSounds(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, id))
-				.noCollision().strength(-1.0F).lightLevel(state -> 11).pushReaction(PushReaction.IMMOVEABLE)));
+		portal = new PortalBlock(Versioned.likeGlass(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, id))
+				.noCollision().strength(-1.0F).lightLevel(state -> 11)));
 		registry.accept(id, portal);
 		id = Fathoms.id("ice_ceiling");
-		ceiling = new Block(Versioned.glassSounds(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, id))
+		ceiling = new Block(Versioned.likeGlass(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, id))
 				.strength(-1.0F, 3600000.0F).noOcclusion().forceSolidOff().noLootTable().isValidSpawn((state, level, pos, type) -> false)
-				.friction(0.98F).pushReaction(PushReaction.IMMOVEABLE)));
+				.friction(0.98F)));
 		registry.accept(id, ceiling);
 	}
 

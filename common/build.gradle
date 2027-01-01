@@ -11,3 +11,4 @@ dependencies {
 
 // What differs between Minecraft versions is in src/mc<version>, named after the first version it is for.
 sourceSets.main.java.srcDir "src/mc${rootProject.source_version}/java"
+sourceSets.main.resources.srcDir "src/mc${rootProject.source_version}/resources"
