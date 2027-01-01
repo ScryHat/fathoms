@@ -72,9 +72,9 @@ public final class CurrentTest implements FabricClientGameTest {
 
 	/** Kills ten of each creature that leaves something for the gear. */
 	private static void drops(ClientGameTestContext context, TestServerContext server, BlockPos at) {
-		String[][] kinds = {{"tiger_shark", "shark_skin"}, {"snatcher", "snatcher_hide"}, {"anglerfish", "anglerfish_lure"}, {"leviathan", "leviathan_scale"}};
-		int[] least = {10, 10, 10, 40};
-		int[] most = {20, 10, 10, 60};
+		String[][] kinds = {{"tiger_shark", "shark_skin"}, {"great_white_shark", "shark_skin"}, {"snatcher", "snatcher_hide"}, {"anglerfish", "anglerfish_lure"}, {"leviathan", "leviathan_scale"}};
+		int[] least = {10, 40, 10, 10, 40};
+		int[] most = {20, 60, 10, 10, 60};
 		server.runCommand("gamemode creative @a");
 		to(server, at.offset(20, 0, 0), 60);
 		context.waitTicks(20);

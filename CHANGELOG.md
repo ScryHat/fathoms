@@ -1,5 +1,8 @@
 # Changelog
 
+## Next
+- Great White Sharks drop 4 to 6 Shark Skin. Tiger Sharks still drop 1 to 2.
+
 ## 0.11.0
 - For Minecraft 26.1, 26.2, 26.3 and 26.4, on Fabric and NeoForge.
 - The Leviathan has a shape of its own: a huge head, shoulders that narrow to its throat, a long heavy body with huge webbed fins

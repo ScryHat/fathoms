@@ -67,7 +67,7 @@ On a dedicated server, a changed `swim_speed` or `current_speed` doesn't reach t
 |---|---|---|
 | Reef Shark | Shallows | Small, in groups. Bites only who hurts it. |
 | Tiger Shark | Twilight | Circles closer and closer, rushes in for one bite, and comes back. |
-| Great White Shark | Deep and Trench, rare | The same, but much bigger and harder to kill. |
+| Great White Shark | Deep and Trench, rare | The same, but much bigger and harder to kill. Drops 4 to 6 Shark Skin. |
 | Whale Shark | Twilight, rare | Huge, and never attacks. |
 | Snatcher | Deep and Trench | A squid that creeps up with its arms trailing, turns around, grabs you, and bites while it drags you down. Hurt it enough and it lets go. |
 | Anglerfish | Deep and Trench | Waits behind a light that looks like a far campfire, and snaps at who comes close. It doesn't chase. |
@@ -106,7 +106,7 @@ it comes out of its wall), and the Snatcher has `grip` (how long it holds on), `
 | Set | Holds to | Made from |
 |---|---|---|
 | Kelp | 300 | Leather armor and dried kelp, and glass for the mask, at a crafting table |
-| Sharkskin | 500 | A Kelp piece and 2 Shark Skin from Tiger Sharks |
+| Sharkskin | 500 | A Kelp piece and 2 Shark Skin from Tiger or Great White Sharks |
 | Deepglow | 800 | A Sharkskin piece, a Snatcher Hide and an Anglerfish Lure |
 | Abyssal | 1,000 | A Deepglow piece and 2 Leviathan Scales |
 
@@ -122,7 +122,7 @@ For Deepglow the lure goes first.
   - **Heavy**: you sink, walk along the bottom, and rise while you hold jump. No swimming, no Riptide, and slow on land. Tools work.
   - **Air** for 10 to 20 minutes. It refills in air in 15 seconds.
   - **Cold** builds half as fast. Coal or charcoal in the inventory burns by itself once you are cold, and keeps you from freezing.
-  - Crafted like armor from blocks of copper or iron, with Shark Skin in each piece and glass in the helmet. Tiger Sharks drop
+  - Crafted like armor from blocks of copper or iron, with Shark Skin in each piece and glass in the helmet. Tiger and Great White Sharks drop
     the skin. A diamond piece is an iron one with 4 diamonds around it. Netherite is upgraded at a smithing table.
 - **Hunger**: swimming here costs half a drumstick every 50 blocks. In the Overworld it is 400.
 - **Bubble vents** refill your breath.

@@ -757,8 +757,8 @@ def creatures():
                              ("whale_shark", "minecraft:bone", 4), ("snatcher", "minecraft:ink_sac", 3),
                              ("anglerfish", "minecraft:prismarine_crystals", 2), ("giant_eel", "minecraft:leather", 3),
                              ("leviathan", "minecraft:nautilus_shell", 5)):
-        # What to make gear from: 4 to 6 scales, so that two Leviathans are enough for all of it.
-        part = {"tiger_shark": ("shark_skin", 1, 2), "snatcher": ("snatcher_hide", 1, 1), "anglerfish": ("anglerfish_lure", 1, 1),
+        # What to make gear from: 4 to 6 skins or scales, so that two Great White Sharks or Leviathans are enough for a whole set.
+        part = {"tiger_shark": ("shark_skin", 1, 2), "great_white_shark": ("shark_skin", 4, 6), "snatcher": ("snatcher_hide", 1, 1), "anglerfish": ("anglerfish_lure", 1, 1),
                 "leviathan": ("leviathan_scale", 4, 6)}.get(name)
         drops = [(drop, 1, most)] + ([(mod(part[0]), *part[1:])] if part else [])
         write(f"{ID}/loot_table/entities/{name}.json", {"type": "minecraft:entity", "random_sequence": mod(f"entities/{name}"), "pools": [
