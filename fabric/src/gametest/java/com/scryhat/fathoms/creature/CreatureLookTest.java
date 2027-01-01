@@ -278,12 +278,22 @@ public class CreatureLookTest implements FabricClientGameTest {
 					}
 				}
 				int over = level.getSeaLevel() - depth - highest;
-				if (over > 22 && over < (depth < 140 ? 400 : 60)) {
+				if (over > 22 && over < (depth < 140 ? 400 : 60) && !hasCurrent(level, new BlockPos(x, level.getSeaLevel() - depth, z))) {
 					return Vec3.atCenterOf(new BlockPos(x, level.getSeaLevel() - depth, z));
 				}
 			}
 			throw new AssertionError("No open water " + depth + " deep");
 		});
+	}
+
+	/** A current would carry the player away. */
+	private static boolean hasCurrent(ServerLevel level, BlockPos at) {
+		for (BlockPos near : BlockPos.betweenClosed(at.offset(-20, 0, -20), at.offset(20, 0, 20))) {
+			if (level.getBlockState(near).is(Blocks.BUBBLE_COLUMN)) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	private static void move(ClientGameTestContext context, TestServerContext server, Vec3 to) {
