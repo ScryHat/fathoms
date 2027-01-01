@@ -1,5 +1,6 @@
 package com.scryhat.fathoms.creature;
 
+import com.scryhat.fathoms.Setting;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;

@@ -1,6 +1,7 @@
 package com.scryhat.fathoms.creature;
 
 import com.scryhat.fathoms.Fathoms;
+import com.scryhat.fathoms.Setting;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BiConsumer;

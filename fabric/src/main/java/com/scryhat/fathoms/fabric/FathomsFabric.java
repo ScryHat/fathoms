@@ -1,10 +1,10 @@
 package com.scryhat.fathoms.fabric;
 
 import com.scryhat.fathoms.Content;
-import com.scryhat.fathoms.creature.CreatureCommand;
+import com.scryhat.fathoms.FathomsCommand;
 import com.scryhat.fathoms.creature.Creatures;
 import com.scryhat.fathoms.creature.SeaHunter;
-import com.scryhat.fathoms.creature.Setting;
+import com.scryhat.fathoms.Setting;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
@@ -26,7 +26,7 @@ public final class FathomsFabric implements ModInitializer {
 		Creatures.registerTypes((id, type) -> Registry.register(BuiltInRegistries.ENTITY_TYPE, id, type));
 		Creatures.registerItems((id, item) -> Registry.register(BuiltInRegistries.ITEM, id, item));
 		Creatures.ALL.forEach(FathomsFabric::register);
-		CommandRegistrationCallback.EVENT.register((dispatcher, registries, environment) -> CreatureCommand.register(dispatcher));
+		CommandRegistrationCallback.EVENT.register((dispatcher, registries, environment) -> FathomsCommand.register(dispatcher));
 		ServerLifecycleEvents.SERVER_STARTING.register(server -> Setting.load(server.getServerDirectory()));
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.SPAWN_EGGS).register(tab -> Creatures.eggs().forEach(tab::accept));
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.COMBAT).register(tab -> Content.gear().forEach(tab::accept));

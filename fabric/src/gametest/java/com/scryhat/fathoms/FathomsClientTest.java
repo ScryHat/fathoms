@@ -107,16 +107,17 @@ public final class FathomsClientTest implements FabricClientGameTest {
 			check(server, "the full set doesn't hold", s -> Depths.limit(player(s)) == Depths.DEEP);
 			int fed = swimFar(context, server);
 			System.out.println("Health of the stomach: 400 blocks cost " + hungry + ", with leggings " + fed);
-			if (hungry != 3 || fed != 1) {
+			if (hungry != 8 || fed != 7) {
 				throw new AssertionError("Swimming costs " + hungry + " food, and " + fed + " with leggings");
 			}
 			air(context, server, dive);
+			riptide(context, server, dive.add(0, 80, 0));
 			server.runOnServer(s -> dive(s).setCold(0));
 			hold(context, server, dive, 200);
 			float cold = server.computeOnServer(s -> dive(s).cold());
 			System.out.println("With gear: health " + server.computeOnServer(s -> player(s).getHealth()) + ", cold " + cold);
 			check(server, "pressure hurts although the gear holds", s -> player(s).getHealth() == 20);
-			if (cold < 0.06 || cold > 0.085) {
+			if (cold < 0.085 || cold > 0.13) {
 				throw new AssertionError("Cold after 10 seconds with gear: " + cold);
 			}
 			context.takeScreenshot(TestScreenshotOptions.of("6-gear"));
@@ -216,7 +217,6 @@ public final class FathomsClientTest implements FabricClientGameTest {
 		throw new AssertionError("No such water");
 	}
 
-	/** Fills the gaps of the broken ring, like a player with the blocks from the chest. */
 	/** How much food 400 blocks of swimming cost. */
 	private static int swimFar(ClientGameTestContext context, TestServerContext server) {
 		server.runOnServer(s -> {
@@ -226,24 +226,28 @@ public final class FathomsClientTest implements FabricClientGameTest {
 				player(s).checkMovementStatistics(0, -1, 0);
 			}
 		});
-		context.waitTicks(8);
+		context.waitTicks(12);
 		int food = server.computeOnServer(s -> player(s).getFoodData().getFoodLevel());
 		server.runOnServer(s -> player(s).getFoodData().setFoodLevel(20));
 		return 20 - food;
 	}
 
-	/** A full tank, air that lasts twice as long, and no air that stays when the suit comes off. */
+	/** A full tank, air that lasts longer, and no air that stays when the suit comes off. */
 	private static void air(ClientGameTestContext context, TestServerContext server, Vec3 dive) {
 		server.runCommand("effect clear @a minecraft:water_breathing");
 		server.runOnServer(s -> player(s).setAirSupply(player(s).getMaxAirSupply()));
 		hold(context, server, dive, 200);
-		int used = 900 - server.computeOnServer(s -> player(s).getAirSupply());
+		int used = 1800 - server.computeOnServer(s -> player(s).getAirSupply());
 		int shown = context.computeOnClient(client -> client.player.getMaxAirSupply());
 		System.out.println("Health of the lungs: 10 seconds use " + used + " of " + shown + " ticks of air");
-		if (used < 65 || used > 135 || shown != 900) {
+		if (used < 120 || used > 180 || shown != 1800) {
 			throw new AssertionError("The tank doesn't work");
 		}
 		context.takeScreenshot(TestScreenshotOptions.of("6-air"));
+		server.runCommand("fathoms diving kelp tank 30");
+		context.waitTicks(3);
+		check(server, "the command doesn't change the tank", s -> player(s).getMaxAirSupply() == 900 && player(s).getAirSupply() <= 900);
+		server.runCommand("fathoms diving kelp tank reset");
 		server.runCommand("item replace entity @a armor.chest with minecraft:air");
 		context.waitTicks(5);
 		check(server, "the air of the tank stays without it", s -> player(s).getAirSupply() <= 300);
@@ -253,6 +257,36 @@ public final class FathomsClientTest implements FabricClientGameTest {
 		server.runCommand("effect give @a minecraft:water_breathing infinite 0 true");
 	}
 
+	/** A trident with Riptide goes as far with flippers as without, and makes as hungry as swimming that far. */
+	private static void riptide(ClientGameTestContext context, TestServerContext server, Vec3 from) {
+		server.runCommand("item replace entity @a weapon.mainhand with minecraft:trident[enchantments={\"minecraft:riptide\":3}]");
+		double bare = 0;
+		for (String flippers : List.of("minecraft:air", "scryhatfathoms:kelp_flippers")) {
+			server.runCommand("item replace entity @a armor.feet with " + flippers);
+			server.runOnServer(s -> {
+				player(s).getFoodData().setFoodLevel(20);
+				player(s).getFoodData().setSaturation(0);
+			});
+			double far = 0;
+			for (int i = 0; i < 3; i++) {
+				view(context, server, ocean(), from, from.add(0, 20, 0.01));
+				double start = server.computeOnServer(s -> player(s).getY());
+				context.getInput().holdMouseFor(InputConstants.MOUSE_BUTTON_RIGHT, 14);
+				context.waitTicks(30);
+				far += server.computeOnServer(s -> player(s).getY()) - start;
+			}
+			int food = 20 - server.computeOnServer(s -> player(s).getFoodData().getFoodLevel());
+			System.out.println("Health of the trident: three throws go " + far + " blocks and cost " + food + " food with " + flippers);
+			if (far < 30 || food > far / 50 + 1 || bare > 0 && Math.abs(far / bare - 1) > 0.15) {
+				throw new AssertionError("Riptide goes " + far + " blocks for " + food + " food, and " + bare + " without flippers");
+			}
+			bare = far;
+		}
+		server.runOnServer(s -> player(s).getFoodData().setFoodLevel(20));
+		server.runCommand("item replace entity @a weapon.mainhand with minecraft:air");
+	}
+
+	/** Fills the gaps of the broken ring, like a player with the blocks from the chest. */
 	private static PortalRing repair(ServerLevel level, BoundingBox box) {
 		for (BlockPos corner : BlockPos.betweenClosed(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
 			for (Direction right : new Direction[] {Direction.EAST, Direction.SOUTH}) {

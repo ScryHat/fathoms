@@ -35,8 +35,6 @@ public final class Dive {
 	/** Every this many blocks too deep, pressure hurts for half a heart more. */
 	private static final int PRESSURE_STEP = 20;
 
-	/** Ticks until someone without gear is fully cold, right where the cold starts. */
-	private static final int COLD_AFTER = 900;
 	/** Every this many blocks further down, it is as much colder again: twice as cold at 220 deep, three times at 300. */
 	private static final double COLDER_EVERY = 80;
 	/** And in the Deep and below, where it would be too much otherwise. */
@@ -99,7 +97,7 @@ public final class Dive {
 	private void cold(ServerPlayer player) {
 		boolean deep = Depths.isOcean(player.level()) && Depths.depth(player) > Depths.SHALLOWS;
 		if (deep && Depths.isDiving(player)) {
-			cold += coldness(Depths.depth(player)) * (1 - DivingPiece.warmth(player)) / COLD_AFTER;
+			cold += coldness(Depths.depth(player)) * (1 - DivingPiece.warmth(player)) / Setting.WATER_COLD.ticks();
 		} else if (cold > 0) {
 			if (player.tickCount % 10 == 0) {
 				warm = !player.isInWater() && isWarm(player.level(), player.blockPosition());

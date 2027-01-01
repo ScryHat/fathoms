@@ -1,4 +1,4 @@
-package com.scryhat.fathoms.creature;
+package com.scryhat.fathoms;
 
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
@@ -11,9 +11,25 @@ import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-/** A number that can be changed while playing, with /fathoms creature. They are kept in config/scryhatfathoms-creatures.json. */
+/**
+ * A number that can be changed while playing, with /fathoms. Each kind has a file of its own, config/scryhatfathoms-(kind).json.
+ * They are only changed on the server. In singleplayer the client has the same ones.
+ */
 public final class Setting {
 	private static final Logger LOGGER = LoggerFactory.getLogger("Fathoms");
+
+	/** What the settings are about. The name is for the command, and the other one for the file. */
+	public enum Kind {
+		CREATURE("creature", "creatures"), DIVING("diving", "diving");
+
+		public final String command;
+		private final String file;
+
+		Kind(String command, String file) {
+			this.command = command;
+			this.file = file;
+		}
+	}
 
 	/** What every shark has. */
 	public record SharkSettings(Setting health, Setting damage, Setting speed, Setting range, Setting circling, Setting spawning) {
@@ -54,12 +70,33 @@ public final class Setting {
 	public static final Setting SNATCHER_DRAG = new Setting(SNATCHER, "drag", 2, 0, 10);
 	public static final Setting SNATCHER_SPAWNING = new Setting(SNATCHER, "spawning", 50, 0, 100);
 
+	private static final String KELP = "kelp";
+	/** How many blocks down a full set holds. */
+	public static final Setting KELP_DEPTH = new Setting(Kind.DIVING, KELP, "depth", 300, 140, 1100);
+	/** For how many seconds the tank of the suit has air, on top of the 15 that everyone has. */
+	public static final Setting KELP_TANK = new Setting(Kind.DIVING, KELP, "tank", 75, 0, 1500);
+	/** What the mask saves of the air, in percent. */
+	public static final Setting KELP_AIR = new Setting(Kind.DIVING, KELP, "air_saved", 25, 0, 100);
+	/** What the leggings save of the hunger from swimming, in percent. */
+	public static final Setting KELP_HUNGER = new Setting(Kind.DIVING, KELP, "hunger_saved", 10, 0, 100);
+	/** How much faster the flippers are, in percent. */
+	public static final Setting KELP_SWIMMING = new Setting(Kind.DIVING, KELP, "swim_speed", 20, 0, 300);
+	/** How much of the cold each piece keeps out, in percent. */
+	public static final Setting KELP_WARMTH = new Setting(Kind.DIVING, KELP, "warmth", 5, 0, 20);
+	private static final String WATER = "water";
+	/** After how many blocks of swimming in this ocean half a drumstick is gone. In other water it is 400. */
+	public static final Setting WATER_HUNGER = new Setting(Kind.DIVING, WATER, "blocks_per_hunger", 50, 1, 10000);
+	/** How many seconds it takes to be fully cold without gear, right where the cold starts. */
+	public static final Setting WATER_COLD = new Setting(Kind.DIVING, WATER, "cold_after", 120, 1, 10000);
+
 	public static final List<Setting> ALL = List.copyOf(EVERY);
 
-	private static Path file;
+	private static Path folder;
 	private static int version;
 
-	public final String creature;
+	public final Kind kind;
+	/** The creature or the gear. */
+	public final String owner;
 	public final String name;
 	public final double usual;
 	public final double lowest;
@@ -67,7 +104,12 @@ public final class Setting {
 	private volatile double value;
 
 	private Setting(String creature, String name, double usual, double lowest, double highest) {
-		this.creature = creature;
+		this(Kind.CREATURE, creature, name, usual, lowest, highest);
+	}
+
+	private Setting(Kind kind, String owner, String name, double usual, double lowest, double highest) {
+		this.kind = kind;
+		this.owner = owner;
 		this.name = name;
 		this.usual = usual;
 		this.lowest = lowest;
@@ -81,61 +123,80 @@ public final class Setting {
 	}
 
 	/** In blocks per tick, for a speed per second. */
-	double perTick() {
+	public double perTick() {
 		return value / 20;
 	}
 
-	int ticks() {
+	/** For a number of seconds. */
+	public int ticks() {
 		return (int) Math.round(value * 20);
 	}
 
 	public void set(double value) {
 		this.value = Math.clamp(value, lowest, highest);
 		version++;
-		save();
+		save(kind);
+	}
+
+	/** For a percentage, from 0 to 1. */
+	public float part() {
+		return (float) (value / 100);
 	}
 
 	/** Another number after each change, for creatures to notice. */
-	static int version() {
+	public static int version() {
 		return version;
 	}
 
 	/** When a world or server starts. */
 	public static void load(Path gameFolder) {
-		file = gameFolder.resolve("config/scryhatfathoms-creatures.json");
+		folder = gameFolder.resolve("config");
 		ALL.forEach(setting -> setting.value = setting.usual);
 		version++;
-		if (!Files.exists(file)) {
-			return;
-		}
-		try {
-			JsonObject all = JsonParser.parseString(Files.readString(file)).getAsJsonObject();
-			for (Setting setting : ALL) {
-				if (all.has(setting.creature) && all.getAsJsonObject(setting.creature).has(setting.name)) {
-					setting.value = Math.clamp(all.getAsJsonObject(setting.creature).get(setting.name).getAsDouble(), setting.lowest, setting.highest);
-				}
+		for (Kind kind : Kind.values()) {
+			if (Files.exists(file(kind))) {
+				load(kind);
 			}
-		} catch (IOException | RuntimeException e) {
-			LOGGER.error("Can't read {}, so the creatures are as usual", file, e);
 		}
 	}
 
-	private static void save() {
-		if (file == null) {
+	private static void load(Kind kind) {
+		try {
+			JsonObject all = JsonParser.parseString(Files.readString(file(kind))).getAsJsonObject();
+			for (Setting setting : of(kind)) {
+				if (all.has(setting.owner) && all.getAsJsonObject(setting.owner).has(setting.name)) {
+					setting.value = Math.clamp(all.getAsJsonObject(setting.owner).get(setting.name).getAsDouble(), setting.lowest, setting.highest);
+				}
+			}
+		} catch (IOException | RuntimeException e) {
+			LOGGER.error("Can't read {}, so everything in it is as usual", file(kind), e);
+		}
+	}
+
+	private static void save(Kind kind) {
+		if (folder == null) {
 			return;
 		}
 		JsonObject all = new JsonObject();
-		for (Setting setting : ALL) {
-			if (!all.has(setting.creature)) {
-				all.add(setting.creature, new JsonObject());
+		for (Setting setting : of(kind)) {
+			if (!all.has(setting.owner)) {
+				all.add(setting.owner, new JsonObject());
 			}
-			all.getAsJsonObject(setting.creature).addProperty(setting.name, setting.value);
+			all.getAsJsonObject(setting.owner).addProperty(setting.name, setting.value);
 		}
 		try {
-			Files.createDirectories(file.getParent());
-			Files.writeString(file, new GsonBuilder().setPrettyPrinting().create().toJson(all) + "\n");
+			Files.createDirectories(folder);
+			Files.writeString(file(kind), new GsonBuilder().setPrettyPrinting().create().toJson(all) + "\n");
 		} catch (IOException e) {
-			LOGGER.error("Can't save {}", file, e);
+			LOGGER.error("Can't save {}", file(kind), e);
 		}
+	}
+
+	private static Path file(Kind kind) {
+		return folder.resolve("scryhatfathoms-" + kind.file + ".json");
+	}
+
+	public static List<Setting> of(Kind kind) {
+		return ALL.stream().filter(setting -> setting.kind == kind).toList();
 	}
 }

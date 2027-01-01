@@ -2,10 +2,10 @@ package com.scryhat.fathoms.neoforge;
 
 import com.scryhat.fathoms.Content;
 import com.scryhat.fathoms.Fathoms;
-import com.scryhat.fathoms.creature.CreatureCommand;
+import com.scryhat.fathoms.FathomsCommand;
 import com.scryhat.fathoms.creature.Creatures;
 import com.scryhat.fathoms.creature.SeaHunter;
-import com.scryhat.fathoms.creature.Setting;
+import com.scryhat.fathoms.Setting;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.SpawnPlacementTypes;
 import net.minecraft.world.item.CreativeModeTabs;
@@ -34,7 +34,7 @@ public final class FathomsNeoForge {
 		modBus.addListener((EntityAttributeCreationEvent event) ->
 				Creatures.ALL.forEach(creature -> event.put(creature.type(), SeaHunter.attributes().build())));
 		modBus.addListener((RegisterSpawnPlacementsEvent event) -> Creatures.ALL.forEach(creature -> register(event, creature)));
-		NeoForge.EVENT_BUS.addListener((RegisterCommandsEvent event) -> CreatureCommand.register(event.getDispatcher()));
+		NeoForge.EVENT_BUS.addListener((RegisterCommandsEvent event) -> FathomsCommand.register(event.getDispatcher()));
 		NeoForge.EVENT_BUS.addListener((ServerAboutToStartEvent event) -> Setting.load(event.getServer().getServerDirectory()));
 		if (dist.isClient()) {
 			CreatureRenderers.register(modBus);

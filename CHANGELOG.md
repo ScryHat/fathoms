@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.5.1
+- Kelp gear is now clearly the first set, with room for better ones. Together it holds 2 minutes of air.
+  - The suit's tank has 75 more seconds of air (it was 30), and the mask uses 25% less (it was 50%).
+  - The leggings save 10% of the hunger from swimming (it was 50%), and the flippers are 20% faster (it was 40%).
+  - Each piece keeps out 5% of the cold (it was 20%). Cold itself takes 2 minutes to build up just below the Shallows (it was
+    45 seconds), so a full set lasts about 50 seconds at 300 blocks.
+- Swimming in this ocean costs half a drumstick every 50 blocks (it was 130).
+- `/fathoms diving` changes all of these numbers while you play.
+
 ## 0.5.0
 - New creatures: Reef, Tiger, Great White and Whale Sharks, and the Snatcher, a squid that grabs you and drags you down.
 - `/fathoms creature` changes their health, damage, speed, spawning and more while you play.

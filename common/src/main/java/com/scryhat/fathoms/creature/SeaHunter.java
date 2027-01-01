@@ -1,5 +1,6 @@
 package com.scryhat.fathoms.creature;
 
+import com.scryhat.fathoms.Setting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;

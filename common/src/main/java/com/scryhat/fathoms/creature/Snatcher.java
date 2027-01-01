@@ -1,5 +1,6 @@
 package com.scryhat.fathoms.creature;
 
+import com.scryhat.fathoms.Setting;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
 import net.minecraft.server.level.ServerLevel;

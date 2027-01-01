@@ -29,6 +29,24 @@ blocks down, and trenches about 1,000. The light runs out on the way down.
 
 Kelp gear reaches the end of the Twilight. There is no gear for the layers below it yet.
 
+### Tuning
+Operators can change the numbers while playing. `/fathoms diving kelp` and `/fathoms diving water` show them,
+`/fathoms diving kelp tank 90` changes one, and `reset` in place of a number or setting brings back what is usual. They are kept in
+`config/scryhatfathoms-diving.json`. The text on the items keeps showing the usual numbers.
+
+| Setting | Usual | |
+|---|---|---|
+| `kelp depth` | 300 | Blocks down that a full set holds |
+| `kelp tank` | 75 | Seconds of air in the suit, besides the 15 that everyone has |
+| `kelp air_saved` | 25 | Percent of the air that the mask saves |
+| `kelp hunger_saved` | 10 | Percent of the hunger from swimming that the leggings save |
+| `kelp swim_speed` | 20 | Percent faster swimming with flippers |
+| `kelp warmth` | 5 | Percent of the cold that each piece keeps out |
+| `water blocks_per_hunger` | 50 | Blocks of swimming for half a drumstick |
+| `water cold_after` | 120 | Seconds until someone without gear is fully cold, where the cold starts |
+
+On a dedicated server, a changed `swim_speed` doesn't reach the players, and with a changed `tank` their bubbles are off.
+
 ## Creatures
 | Creature | Where | |
 |---|---|---|
@@ -56,13 +74,13 @@ pulls you down). They are kept in `config/scryhatfathoms-creatures.json`.
 - **Cold** builds in water below 140 blocks, and faster the deeper you are. Air stops it from building. A fire or something
   else hot within 3 blocks takes it away while you are out of the water. In the Shallows it fades slowly.
 - **Kelp gear** is crafted from leather armor and dried kelp (and glass for the mask), and is worn instead of armor. Each
-  piece slows cold by 20%. All but the depth and the warmth also work in the Overworld.
-  - **Mask**: air lasts twice as long.
-  - **Suit**: a tank with 30 more seconds of air, and the most armor. The bubbles on the screen show tank and lungs together, and
-    both refill in air and in bubble vents. With the mask that makes 90 seconds instead of the usual 15.
-  - **Leggings**: swimming costs half the hunger.
-  - **Flippers**: 40% faster swimming, slower walking.
-- **Hunger**: swimming here costs half a drumstick about every 130 blocks, three times as much as in the Overworld.
+  piece slows cold by 5%. All but the depth and the warmth also work in the Overworld.
+  - **Mask**: uses 25% less air.
+  - **Suit**: a tank with 75 more seconds of air, and the most armor. The bubbles on the screen show tank and lungs together, and
+    both refill in air and in bubble vents. With the mask that makes 2 minutes instead of the usual 15.
+  - **Leggings**: swimming costs 10% less hunger.
+  - **Flippers**: 20% faster swimming, slower walking.
+- **Hunger**: swimming here costs half a drumstick every 50 blocks. In the Overworld it is 400.
 - **Bubble vents** refill your breath.
 - **Lights** go in either hand, so also in the offhand in place of a shield (use one to put it there). They never run out, other
   players see their light, and they work in the Overworld too. Below the Shallows the water swallows more and more of it: at the

@@ -1,6 +1,7 @@
 package com.scryhat.fathoms.creature;
 
 import com.scryhat.fathoms.Fathoms;
+import com.scryhat.fathoms.Setting;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;

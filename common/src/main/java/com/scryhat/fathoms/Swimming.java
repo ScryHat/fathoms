@@ -8,8 +8,8 @@ public final class Swimming {
 	/** How much of their speed the cold takes from someone who is fully cold. */
 	private static final float COLD = 0.4F;
 
-	/** How many times as much hunger swimming costs in this ocean. The game takes half a drumstick every 400 blocks. */
-	private static final float HUNGRIER = 3;
+	/** The game takes half a drumstick every this many blocks. */
+	private static final float BLOCKS_PER_HUNGER = 400;
 
 	private Swimming() {
 	}
@@ -19,8 +19,8 @@ public final class Swimming {
 		if (!player.isInWater()) {
 			return 1;
 		}
-		float hunger = DivingPiece.LEGGINGS.isWornBy(player) ? DivingPiece.HUNGER : 1;
-		return Depths.isOcean(player.level()) ? hunger * HUNGRIER : hunger;
+		float hunger = DivingPiece.LEGGINGS.isWornBy(player) ? 1 - Setting.KELP_HUNGER.part() : 1;
+		return Depths.isOcean(player.level()) ? hunger * BLOCKS_PER_HUNGER / (float) Setting.WATER_HUNGER.get() : hunger;
 	}
 
 	/** For the mixins: what to multiply the speed with. Players move themselves, so this runs on the client too. */
@@ -28,7 +28,7 @@ public final class Swimming {
 		if (!(entity instanceof Player)) {
 			return 1;
 		}
-		float speed = DivingPiece.FLIPPERS.isWornBy(entity) ? DivingPiece.SWIMMING : 1;
+		float speed = DivingPiece.FLIPPERS.isWornBy(entity) ? 1 + Setting.KELP_SWIMMING.part() : 1;
 		return Depths.isOcean(entity.level()) ? speed * (1 - COLD * entity.getPercentFrozen()) : speed;
 	}
 }

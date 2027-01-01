@@ -9,16 +9,16 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
 
 /** What differs between Minecraft versions. This is for 26.3. */
-final class CreatureVersioned {
+public final class CreatureVersioned {
 	private CreatureVersioned() {
 	}
 
 	/** For operators, and with cheats. */
-	static Predicate<CommandSourceStack> mayChange() {
+	public static Predicate<CommandSourceStack> mayChange() {
 		return Commands.hasPermission(Commands.LEVEL_GAMEMASTERS);
 	}
 
-	static ArgumentType<Double> number(double lowest, double highest) {
+	public static ArgumentType<Double> number(double lowest, double highest) {
 		return DoubleArgumentType.doubleArg(lowest, highest);
 	}
 
