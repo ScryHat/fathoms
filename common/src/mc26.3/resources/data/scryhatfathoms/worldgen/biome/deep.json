@@ -23,6 +23,18 @@
 			"argument": {
 				"spawn_costs": {},
 				"spawns_by_category": {
+					"monster": [
+						{
+							"type": "scryhatfathoms:snatcher",
+							"weight": 12,
+							"count": 1
+						},
+						{
+							"type": "scryhatfathoms:great_white_shark",
+							"weight": 2,
+							"count": 1
+						}
+					],
 					"underground_water_creature": [
 						{
 							"type": "minecraft:glow_squid",

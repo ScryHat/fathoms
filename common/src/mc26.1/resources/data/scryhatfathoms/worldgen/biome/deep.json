@@ -72,6 +72,20 @@
 		]
 	],
 	"spawners": {
+		"monster": [
+			{
+				"type": "scryhatfathoms:snatcher",
+				"weight": 12,
+				"minCount": 1,
+				"maxCount": 1
+			},
+			{
+				"type": "scryhatfathoms:great_white_shark",
+				"weight": 2,
+				"minCount": 1,
+				"maxCount": 1
+			}
+		],
 		"underground_water_creature": [
 			{
 				"type": "minecraft:glow_squid",

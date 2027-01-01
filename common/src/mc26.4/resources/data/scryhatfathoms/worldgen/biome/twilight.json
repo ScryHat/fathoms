@@ -23,6 +23,13 @@
 			"argument": {
 				"spawn_costs": {},
 				"spawns_by_category": {
+					"monster": [
+						{
+							"type": "scryhatfathoms:tiger_shark",
+							"weight": 12,
+							"count": 1
+						}
+					],
 					"underground_water_creature": [
 						{
 							"type": "minecraft:glow_squid",
@@ -67,6 +74,11 @@
 						{
 							"type": "minecraft:nautilus",
 							"weight": 3,
+							"count": 1
+						},
+						{
+							"type": "scryhatfathoms:whale_shark",
+							"weight": 1,
 							"count": 1
 						}
 					]

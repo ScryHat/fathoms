@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.0
+- New creatures: Reef, Tiger, Great White and Whale Sharks, and the Snatcher, a squid that grabs you and drags you down.
+- `/fathoms creature` changes their health, damage, speed, spawning and more while you play.
+
 ## 0.4.1
 - No more Drowned in this ocean, and no more salmon and squid in the Deep. Glow squid and nautiluses stay.
 

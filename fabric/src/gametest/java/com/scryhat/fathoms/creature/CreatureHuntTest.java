@@ -1,0 +1,198 @@
+package com.scryhat.fathoms.creature;
+
+import com.scryhat.fathoms.Fathoms;
+import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
+import net.minecraft.commands.arguments.EntityAnchorArgument;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.level.entity.EntityTypeTest;
+import net.minecraft.world.phys.Vec3;
+
+/** The creatures hunt a real player in a real world. Runs alone with FATHOMS_LOOK=creature-hunt-sharks or creature-hunt-others. */
+public class CreatureHuntTest implements FabricClientGameTest {
+	/** What one look at the hunt shows. */
+	private record Look(int mood, double distance, float health, double y, double speed) {
+	}
+
+	@Override
+	public void runTest(ClientGameTestContext context) {
+		boolean sharks = "creature-hunt-sharks".equals(System.getenv("FATHOMS_LOOK"));
+		if (!sharks && !"creature-hunt-others".equals(System.getenv("FATHOMS_LOOK"))) {
+			return;
+		}
+		try (TestSingleplayerContext world = context.worldBuilder().setUseConsistentSettings(false)
+				.adjustSettings(settings -> settings.setSeed("5")).create()) {
+			TestServerContext server = world.getServer();
+			context.runOnClient(client -> client.options.gamma().set(1.0));
+			server.runOnServer(s -> {
+				Setting.ALL.stream().filter(setting -> setting.name.equals("spawning")).forEach(setting -> setting.set(0));
+			});
+			for (String piece : new String[] {"head kelp_mask", "chest kelp_suit", "legs kelp_leggings", "feet kelp_flippers"}) {
+				server.runCommand("item replace entity @a armor." + piece.replace(" ", " with scryhatfathoms:"));
+			}
+			server.runCommand("gamerule minecraft:spawn_mobs false");
+			server.runCommand("effect give @a minecraft:water_breathing infinite 0 true");
+			server.runCommand("effect give @a minecraft:night_vision infinite 0 true");
+			server.runCommand("attribute @p minecraft:max_health base set 200");
+			server.runCommand("effect give @a minecraft:instant_health 1 10 true");
+			if (sharks) {
+				shark(context, server, Creatures.tigerShark, 2);
+				command(context, server);
+				shark(context, server, Creatures.greatWhiteShark, 1);
+			} else {
+				gentle(context, server);
+				snatcher(context, server);
+			}
+			System.out.println("Hunt: all good");
+		}
+	}
+
+	/** The reef shark bites only after it was hurt, and the whale shark never. */
+	private static void gentle(ClientGameTestContext context, TestServerContext server) {
+		for (EntityType<? extends SeaHunter> type : java.util.List.of(Creatures.reefShark, Creatures.whaleShark)) {
+			start(context, server, type, new Vec3(type == Creatures.reefShark ? 4 : 9, 1, 3), 220);
+			context.waitTicks(100);
+			Look before = look(server, type);
+			log(-3, before);
+			check(before.mood == SeaHunter.CALM && before.speed > 0.02, type + " isn't calm: " + before);
+			server.runOnServer(s -> {
+				ServerLevel level = s.getLevel(Fathoms.OCEAN);
+				ServerPlayer player = s.getPlayerList().getPlayers().getFirst();
+				level.getEntities(type, hunter -> true).getFirst().hurtServer(level, level.damageSources().playerAttack(player), 1);
+			});
+			boolean struck = false;
+			for (int i = 0; i < 60; i++) {
+				context.waitTicks(4);
+				struck |= look(server, type).mood == SeaHunter.STRIKING;
+			}
+			check(struck == (type == Creatures.reefShark), type + " fights back: " + struck);
+		}
+	}
+
+	private static void command(ClientGameTestContext context, TestServerContext server) {
+		server.runCommand("fathoms creature tiger_shark health 50");
+		context.waitTicks(3);
+		float most = server.computeOnServer(s -> s.getLevel(Fathoms.OCEAN).getEntities(Creatures.tigerShark, hunter -> true).getFirst().getMaxHealth());
+		check(most == 50, "The command leaves its health at " + most);
+		server.runCommand("fathoms creature tiger_shark reset");
+		check(server.computeOnServer(s -> Setting.TIGER_SHARK.health().get()) == 30, "The command doesn't reset");
+	}
+
+	private static void shark(ClientGameTestContext context, TestServerContext server, EntityType<Shark> type, int enough) {
+		start(context, server, type, new Vec3(14, 2, 6), 220);
+		int circling = 0;
+		int bites = 0;
+		int still = 0;
+		float health = look(server, type).health;
+		for (int i = 0; i < 180; i++) {
+			context.waitTicks(4);
+			Look look = look(server, type);
+			log(i, look);
+			circling += look.mood == SeaHunter.HUNTING && look.distance > 4 && look.distance < 18 ? 1 : 0;
+			still = look.speed < 0.03 ? still + 1 : 0;
+			check(still < 10, "The shark is stuck");
+			// The cold does about 2 at a time.
+			if (look.health < health - 4) {
+				bites++;
+				System.out.println("Hunt: bitten, " + health + " to " + look.health);
+				picture(context, server, type, type.toShortString() + "-bite-" + bites);
+			} else if (i % 30 == 20) {
+				picture(context, server, type, type.toShortString() + "-hunts-" + i);
+			}
+			health = look.health;
+		}
+		check(circling > 30, "The shark circles only for " + circling);
+		check(bites >= enough, "The shark bites only " + bites + " times");
+	}
+
+	private static void snatcher(ClientGameTestContext context, TestServerContext server) {
+		start(context, server, Creatures.snatcher, new Vec3(12, 1, 6), 220);
+		boolean held = false;
+		for (int i = 0; i < 100 && !held; i++) {
+			context.waitTicks(4);
+			Look look = look(server, Creatures.snatcher);
+			log(i, look);
+			held = look.mood == SeaHunter.HOLDING;
+		}
+		check(held, "The snatcher doesn't grab");
+		Look before = look(server, Creatures.snatcher);
+		for (int i = 0; i < 10; i++) {
+			context.waitTicks(5);
+			System.out.println("Hunt: holding " + server.computeOnServer(s -> {
+				ServerPlayer player = s.getPlayerList().getPlayers().getFirst();
+				SeaHunter hunter = s.getLevel(Fathoms.OCEAN).getEntities(Creatures.snatcher, entity -> true).getFirst();
+				return player.position() + " ground " + player.onGround() + " below " + player.level().getBlockState(player.blockPosition().below())
+						+ " mood " + hunter.mood() + " squid " + hunter.position() + " collides " + hunter.horizontalCollision + hunter.verticalCollision;
+			}));
+		}
+		picture(context, server, Creatures.snatcher, "snatcher-holds");
+		Look after = look(server, Creatures.snatcher);
+		log(-1, after);
+		check(after.mood == SeaHunter.HOLDING && after.distance < 3.5, "It doesn't hold on: " + after);
+		check(after.y < before.y - 3, "It doesn't drag down: " + before.y + " to " + after.y);
+		check(after.health < before.health - 2, "It doesn't bite while it holds");
+		// Hitting it hard enough makes it let go.
+		server.runOnServer(s -> {
+			ServerLevel level = s.getLevel(Fathoms.OCEAN);
+			ServerPlayer player = s.getPlayerList().getPlayers().getFirst();
+			level.getEntities(Creatures.snatcher, hunter -> true).getFirst().hurtServer(level, level.damageSources().playerAttack(player), 9);
+		});
+		context.waitTicks(3);
+		check(look(server, Creatures.snatcher).mood != SeaHunter.HOLDING, "It doesn't let go");
+		context.waitTicks(40);
+		Look fled = look(server, Creatures.snatcher);
+		log(-2, fled);
+		check(fled.distance > 6, "It doesn't swim away: " + fled);
+	}
+
+	private static void start(ClientGameTestContext context, TestServerContext server, EntityType<? extends SeaHunter> type, Vec3 from, int depth) {
+		Vec3 at = CreatureLookTest.openWater(server, depth);
+		server.runCommand("execute in " + Fathoms.OCEAN.identifier() + " run tp @a " + at.x + " " + at.y + " " + at.z);
+		server.runCommand("gamemode survival @a");
+		context.waitTicks(60);
+		server.runOnServer(s -> {
+			ServerLevel level = s.getLevel(Fathoms.OCEAN);
+			// Drowned would take part in the hunt.
+			level.getEntities(EntityTypeTest.forClass(Mob.class), mob -> true).forEach(Entity::discard);
+			Vec3 player = s.getPlayerList().getPlayers().getFirst().position();
+			SeaHunter hunter = type.create(level, EntitySpawnReason.COMMAND);
+			hunter.setPos(player.add(from));
+			hunter.setPersistenceRequired();
+			level.addFreshEntity(hunter);
+		});
+	}
+
+	private static Look look(TestServerContext server, EntityType<? extends SeaHunter> type) {
+		return server.computeOnServer(s -> {
+			ServerPlayer player = s.getPlayerList().getPlayers().getFirst();
+			SeaHunter hunter = s.getLevel(Fathoms.OCEAN).getEntities(type, entity -> true).getFirst();
+			return new Look(hunter.mood(), hunter.center().distanceTo(player.getBoundingBox().getCenter()), player.getHealth(), player.getY(),
+					hunter.getDeltaMovement().length());
+		});
+	}
+
+	private static void log(int i, Look look) {
+		System.out.printf("Hunt: %d mood %d distance %.1f health %.1f y %.1f speed %.2f%n", i, look.mood, look.distance, look.health, look.y, look.speed);
+	}
+
+	private static void check(boolean good, String otherwise) {
+		if (!good) {
+			throw new AssertionError("Hunt: " + otherwise);
+		}
+	}
+
+	private static void picture(ClientGameTestContext context, TestServerContext server, EntityType<? extends SeaHunter> type, String name) {
+		Vec3 at = server.computeOnServer(s -> s.getLevel(Fathoms.OCEAN).getEntities(type, entity -> true).getFirst().center());
+		context.runOnClient(client -> client.player.lookAt(EntityAnchorArgument.Anchor.EYES, at));
+		context.waitTick();
+		context.takeScreenshot(TestScreenshotOptions.of(name).withSize(1280, 720));
+	}
+}

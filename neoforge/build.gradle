@@ -7,6 +7,9 @@ architectury {
 	neoForge()
 }
 
+// How renderers are registered depends on both the loader and the Minecraft version.
+sourceSets.main.java.srcDir "src/client${rootProject.source_version == '26.4' ? '26.4' : '26.1'}/java"
+
 configurations {
 	common {
 		canBeResolved = true

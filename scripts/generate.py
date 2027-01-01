@@ -182,7 +182,7 @@ def between(low, high):
 
 
 def spawn(name, weight, low, high):
-    return {"type": f"minecraft:{name}", "weight": weight, "count": low if low == high else between(low, high)}
+    return {"type": name if ":" in name else f"minecraft:{name}", "weight": weight, "count": low if low == high else between(low, high)}
 
 
 def biome(name, water, fog, fog_end, ambient, spawns, vegetation):
@@ -219,20 +219,25 @@ def biome(name, water, fog, fog_end, ambient, spawns, vegetation):
 def biomes():
     biome("shallows", "#37c8dc", "#0b6f8c", 120.0, "#3c5660", {
         "water_ambient": [spawn("tropical_fish", 25, 8, 8), spawn("pufferfish", 10, 1, 3), spawn("cod", 8, 3, 6)],
-        "water_creature": [spawn("dolphin", 2, 1, 2), spawn("nautilus", 5, 1, 1), spawn("squid", 4, 1, 4)],
+        "water_creature": [spawn("dolphin", 2, 1, 2), spawn("nautilus", 5, 1, 1), spawn("squid", 4, 1, 4),
+                           spawn(mod("reef_shark"), 5, 1, 3)],
     }, ["minecraft:warm_ocean_vegetation", "minecraft:seagrass_warm", "minecraft:sea_pickle", mod("coral_garden"),
         mod("vent_shallows")])
     biome("twilight", "#1d4fa0", "#04162e", 72.0, "#16232e", {
+        "monster": [spawn(mod("tiger_shark"), 12, 1, 1)],
         "underground_water_creature": [spawn("glow_squid", 10, 2, 4)],
         "water_ambient": [spawn("cod", 10, 3, 6), spawn("salmon", 10, 1, 5)],
-        "water_creature": [spawn("squid", 6, 1, 4), spawn("nautilus", 3, 1, 1)],
+        "water_creature": [spawn("squid", 6, 1, 4), spawn("nautilus", 3, 1, 1),
+                           spawn(mod("whale_shark"), 1, 1, 1)],
     }, ["minecraft:seagrass_deep_cold", "minecraft:kelp_cold", mod("kelp_forest"), mod("glow_patch"), mod("glow_patch_rare"), mod("vent_twilight")])
 
     biome("deep", "#12306e", "#020a18", 48.0, "#0c141c", {
+        "monster": [spawn(mod("snatcher"), 12, 1, 1), spawn(mod("great_white_shark"), 2, 1, 1)],
         "underground_water_creature": [spawn("glow_squid", 20, 2, 4)],
         "water_creature": [spawn("nautilus", 3, 1, 1)],
     }, [mod("vent_twilight")])
     biome("trench", "#0a1a44", "#01040a", 32.0, "#070b10", {
+        "monster": [spawn(mod("snatcher"), 12, 1, 1), spawn(mod("great_white_shark"), 2, 1, 1)],
         "underground_water_creature": [spawn("glow_squid", 10, 1, 2)],
     }, [])
     write(f"{ID}/worldgen/feature/ceiling.json", {"type": "minecraft:fill_layer", "height": SEA_LEVEL - MIN_Y,
@@ -538,6 +543,10 @@ def loot():
 
 # ---------------------------------------------------------------- rules and looks
 
+CREATURES = {"reef_shark": "Reef Shark", "tiger_shark": "Tiger Shark", "great_white_shark": "Great White Shark", "whale_shark": "Whale Shark",
+             "snatcher": "Snatcher"}
+
+
 def rules():
     for name, effects in (("pressure", "hurt"), ("cold", "freezing")):
         write(f"{ID}/damage_type/{name}.json", {"message_id": f"{ID}.{name}", "exhaustion": 0.0, "scaling": "never",
@@ -618,6 +627,10 @@ def rules():
         "item.scryhatfathoms.gear.tank": "Tank with %s more seconds of air",
         "item.scryhatfathoms.gear.hunger": "Swimming costs %s%% less hunger",
         "item.scryhatfathoms.gear.swimming": "%s%% faster swimming",
+        **{f"entity.scryhatfathoms.{name}": title for name, title in CREATURES.items()},
+        **{f"item.scryhatfathoms.{name}_spawn_egg": f"{title} Spawn Egg" for name, title in CREATURES.items()},
+        "commands.scryhatfathoms.creature.show": "%s %s: %s (usually %s)",
+        "commands.scryhatfathoms.creature.change": "%s %s is now %s",
         "biome.scryhatfathoms.shallows": "Shallows",
         "biome.scryhatfathoms.twilight": "Twilight",
         "dimension.scryhatfathoms.fathoms": "Fathoms",
@@ -632,6 +645,22 @@ def rules():
     })
 
 
+def creatures():
+    """Their shapes and textures are in scripts/creatures.py."""
+    for tag in ("aquatic", "can_breathe_under_water"):
+        write(f"minecraft/tags/entity_type/{tag}.json", {"values": [mod(name) for name in CREATURES]})
+    for name, drop, most in (("reef_shark", "minecraft:bone", 1), ("tiger_shark", "minecraft:bone", 2), ("great_white_shark", "minecraft:bone", 5),
+                             ("whale_shark", "minecraft:bone", 4), ("snatcher", "minecraft:ink_sac", 3)):
+        write(f"{ID}/loot_table/entities/{name}.json", {"type": "minecraft:entity", "random_sequence": mod(f"entities/{name}"), "pools": [
+            {"rolls": 1, "entries": [{"type": "minecraft:item", "name": drop, "modifier": [
+                {"type": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 1, "max": most}},
+                {"type": "minecraft:enchanted_count_increase", "enchantment": "minecraft:looting",
+                 "count": {"type": "minecraft:uniform", "min": 0, "max": 1}}]}]}]})
+        egg = f"{name}_spawn_egg"
+        asset(f"items/{egg}", {"model": {"type": "minecraft:model", "model": mod(f"item/{egg}")}})
+        asset(f"models/item/{egg}", {"parent": "minecraft:item/generated", "textures": {"layer0": mod(f"item/{egg}")}})
+
+
 def asset(path, data):
     file = OUT.parent / f"assets/{ID}/{path}.json"
     file.parent.mkdir(parents=True, exist_ok=True)
@@ -643,6 +672,7 @@ if __name__ == "__main__":
     for folder in map(data_folder, DATA_VERSIONS):
         shutil.rmtree(folder, ignore_errors=True)
     rules()
+    creatures()
     terrain()
     biomes()
     ruins()

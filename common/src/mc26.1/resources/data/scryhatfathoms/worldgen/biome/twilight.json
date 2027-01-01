@@ -77,6 +77,14 @@
 		]
 	],
 	"spawners": {
+		"monster": [
+			{
+				"type": "scryhatfathoms:tiger_shark",
+				"weight": 12,
+				"minCount": 1,
+				"maxCount": 1
+			}
+		],
 		"underground_water_creature": [
 			{
 				"type": "minecraft:glow_squid",
@@ -109,6 +117,12 @@
 			{
 				"type": "minecraft:nautilus",
 				"weight": 3,
+				"minCount": 1,
+				"maxCount": 1
+			},
+			{
+				"type": "scryhatfathoms:whale_shark",
+				"weight": 1,
 				"minCount": 1,
 				"maxCount": 1
 			}

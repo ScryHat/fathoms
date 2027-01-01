@@ -1,0 +1,28 @@
+package com.scryhat.fathoms.creature;
+
+import com.mojang.brigadier.arguments.ArgumentType;
+import com.mojang.brigadier.arguments.DoubleArgumentType;
+import java.util.function.Predicate;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.item.Item;
+
+/** What differs between Minecraft versions. This is for 26.1. */
+final class CreatureVersioned {
+	private CreatureVersioned() {
+	}
+
+	/** For operators, and with cheats. */
+	static Predicate<CommandSourceStack> mayChange() {
+		return Commands.hasPermission(Commands.LEVEL_GAMEMASTERS);
+	}
+
+	static ArgumentType<Double> number(double lowest, double highest) {
+		return DoubleArgumentType.doubleArg(lowest, highest);
+	}
+
+	static Item.Properties egg(Item.Properties properties, EntityType<?> type) {
+		return properties.spawnEgg(type);
+	}
+}

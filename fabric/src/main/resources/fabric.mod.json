@@ -16,6 +16,9 @@
 	"entrypoints": {
 		"main": [
 			"com.scryhat.fathoms.fabric.FathomsFabric"
+		],
+		"client": [
+			"com.scryhat.fathoms.fabric.FathomsFabricClient"
 		]
 	},
 	"mixins": [

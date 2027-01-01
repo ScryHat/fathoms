@@ -114,6 +114,12 @@
 				"weight": 4,
 				"minCount": 1,
 				"maxCount": 4
+			},
+			{
+				"type": "scryhatfathoms:reef_shark",
+				"weight": 5,
+				"minCount": 1,
+				"maxCount": 3
 			}
 		]
 	},

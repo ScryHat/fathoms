@@ -71,6 +71,15 @@
 								"min_inclusive": 1,
 								"max_inclusive": 4
 							}
+						},
+						{
+							"type": "scryhatfathoms:reef_shark",
+							"weight": 5,
+							"count": {
+								"type": "minecraft:uniform",
+								"min_inclusive": 1,
+								"max_inclusive": 3
+							}
 						}
 					]
 				}
