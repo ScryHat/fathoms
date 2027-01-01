@@ -27,7 +27,7 @@ blocks down, and trenches about 1,000. The light runs out on the way down.
 | Deep | 300 to 600 |
 | Trench | 600 to 1,000 |
 
-Kelp gear reaches the end of the Twilight. There is no gear for the layers below it yet.
+Kelp gear reaches the end of the Twilight. The metal diving suits reach the bottom.
 
 ### Tuning
 Operators can change the numbers while playing. `/fathoms diving kelp` and `/fathoms diving water` show them,
@@ -44,6 +44,17 @@ Operators can change the numbers while playing. `/fathoms diving kelp` and `/fat
 | `kelp warmth` | 5 | Percent of the cold that each piece keeps out |
 | `water blocks_per_hunger` | 50 | Blocks of swimming for half a drumstick |
 | `water cold_after` | 120 | Seconds until someone without gear is fully cold, where the cold starts |
+
+The metal suits are `copper_suit`, `iron_suit`, `diamond_suit` and `netherite_suit`:
+
+| Setting | Copper | Iron | Diamond | Netherite | |
+|---|---|---|---|---|---|
+| `lasts` | 5 | 10 | 20 | 40 | Minutes until the suit floods at the bottom, 1,000 down |
+| `air` | 10 | 12 | 15 | 20 | Minutes of air |
+| `bite` | 10 | 10 | 10 | 10 | Seconds at the bottom that each heart of a bite costs |
+| `coal` | 60 | 60 | 60 | 60 | Seconds that a piece of coal burns |
+| `sink_speed`, `rise_speed` | 5.5 | 5.5 | 5.5 | 5.5 | Blocks per second |
+| `land_speed` | 60 | 60 | 60 | 60 | Percent of the usual walking speed |
 
 On a dedicated server, a changed `swim_speed` doesn't reach the players, and with a changed `tank` their bubbles are off.
 
@@ -83,6 +94,17 @@ it pulls you down). They are kept in `config/scryhatfathoms-creatures.json`.
     both refill in air and in bubble vents. With the mask that makes 2 minutes instead of the usual 15.
   - **Leggings**: swimming costs 10% less hunger.
   - **Flippers**: 20% faster swimming, slower walking.
+- **Metal diving suits** in copper, iron, diamond and netherite go to any depth, and work only as a full set.
+  - **The shield**: the four pieces share one durability bar. Below 140 blocks the pressure wears it down, faster the deeper you
+    are, and bites hit it instead of you. It creaks at 50%, its window cracks at 25% and it leaks at 10%. An empty one floods:
+    it stays on but protects from nothing, so in the deep you die at once. Outside Fathoms' water it is ordinary armor.
+  - **Repair**: use its metal (an ingot or a diamond) in your hand while your head is in air. Copper and iron take 16 for a whole suit, diamond 6
+    and netherite 3.
+  - **Heavy**: you sink, walk along the bottom, and rise while you hold jump. No swimming, no Riptide, and slow on land. Tools work.
+  - **Air** for 10 to 20 minutes. It refills in air in 15 seconds.
+  - **Cold** builds half as fast. Coal or charcoal in the inventory burns by itself once you are cold, and keeps you from freezing.
+  - Crafted like armor from blocks of copper or iron, with Shark Skin in each piece and glass in the helmet. Tiger Sharks drop
+    the skin. A diamond piece is an iron one with 4 diamonds around it. Netherite is upgraded at a smithing table.
 - **Hunger**: swimming here costs half a drumstick every 50 blocks. In the Overworld it is 400.
 - **Bubble vents** refill your breath.
 - **Lights** go in either hand, so also in the offhand in place of a shield (use one to put it there). They never run out, other
@@ -101,8 +123,9 @@ Needs JDK 25. `-Pminecraft=<version>` picks the Minecraft version.
 - `python3 scripts/draw.py` draws the textures (needs Pillow).
 - `python3 scripts/creatures.py` writes the shapes and textures of the creatures, and with `preview <folder>` draws them without the
   game. They follow https://blockbench.net/wiki/guides/minecraft-style-guide/.
+- `python3 scripts/gear.py` writes the parts of the gear that stand out from the body, and their textures.
 - `./gradlew build` builds the jars, `:fabric:runGametest` tests terrain and portals, `:fabric:runClientGametest` plays a
-  whole dive and takes screenshots. With the environment variable `FATHOMS_LOOK=1` it only takes pictures of each layer and
+  whole dive and takes screenshots. With the environment variable `FATHOMS_LOOK=suit` it dives in a copper suit, with `gear` it takes pictures of the gear. With `1` it only takes pictures of each layer and
   tests the lanterns, and with `FATHOMS_LOOK=lantern` only the lanterns,
   and with `FATHOMS_LOOK=trench` only how bright they are in the Trench. For the creatures, `creatures` takes pictures,
   `creature-hunt-sharks` and `creature-hunt-others` have them hunt a player, and `creature-spawns` counts how many spawn.

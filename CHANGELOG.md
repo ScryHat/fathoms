@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.9.0
+- New: metal diving suits in copper, iron, diamond and netherite. They go to any depth and carry 10 to 20 minutes of air, but
+  they are heavy: you walk along the bottom, and Riptide doesn't work.
+  - Pressure and bites wear the suit down before they hurt you. Once it is worn out, it floods.
+  - Repair it with its metal wherever there is air. Coal in the inventory keeps you from freezing.
+- Tiger Sharks drop Shark Skin, which the suits need.
+- Kelp gear stands out from the body: a tank on the back, a mask, and longer flippers.
+- `/fathoms diving` also changes the numbers of the suits.
+
 ## 0.7.0
 - New creature: the Giant Eel, about 10 blocks long, lives in the rock walls of the Trench. It watches who swims by with only its
   head outside, darts out up to 12 blocks to bite, and goes back into the rock.
