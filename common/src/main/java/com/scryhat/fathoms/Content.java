@@ -19,12 +19,9 @@ public final class Content {
 	public static PortalBlock portal;
 	/** Over all of the ocean. The game must not take it for the sea floor, so it isn't a solid block by its rules. */
 	public static Block ceiling;
-	public static Item mask;
-	public static Item suit;
-	public static Item leggings;
-	public static Item flippers;
-	/** From Tiger Sharks. It keeps water out. */
-	public static Item sharkSkin;
+	/** What creatures leave that gear is made of: Tiger Sharks, Snatchers, Anglerfish and Leviathans. */
+	private static final List<String> MATERIALS = List.of("shark_skin", "snatcher_hide", "anglerfish_lure", "leviathan_scale");
+	private static final List<Item> materials = new ArrayList<>();
 	/** Lights the area around whoever holds it. */
 	public static Item lantern;
 	/** Lights what its holder looks at. */
@@ -46,13 +43,14 @@ public final class Content {
 	}
 
 	public static void registerItems(BiConsumer<Identifier, Item> registry) {
-		mask = register(registry, DivingPiece.MASK);
-		suit = register(registry, DivingPiece.SUIT);
-		leggings = register(registry, DivingPiece.LEGGINGS);
-		flippers = register(registry, DivingPiece.FLIPPERS);
+		DivingSet.registerItems(registry);
 		DivingSuit.registerItems(registry);
-		sharkSkin = new Item(new Item.Properties().setId(ResourceKey.create(Registries.ITEM, Fathoms.id("shark_skin"))));
-		registry.accept(Fathoms.id("shark_skin"), sharkSkin);
+		for (String name : MATERIALS) {
+			Item item = new Item(new Item.Properties().setId(ResourceKey.create(Registries.ITEM, Fathoms.id(name)))
+					.component(DataComponents.LORE, new ItemLore(List.of(DivingPiece.line(name)))));
+			registry.accept(Fathoms.id(name), item);
+			materials.add(item);
+		}
 		lantern = lantern(registry, "diving_lantern", "light");
 		bullseye = lantern(registry, "bullseye_lantern", "beam", LanternLight.BEAM);
 	}
@@ -69,16 +67,10 @@ public final class Content {
 
 	/** In the order to show them in. */
 	public static List<Item> gear() {
-		List<Item> gear = new ArrayList<>(List.of(mask, suit, leggings, flippers));
+		List<Item> gear = new ArrayList<>(DivingSet.gear());
 		gear.addAll(DivingSuit.gear());
-		gear.addAll(List.of(lantern, bullseye, sharkSkin));
+		gear.addAll(List.of(lantern, bullseye));
+		gear.addAll(materials);
 		return gear;
-	}
-
-	private static Item register(BiConsumer<Identifier, Item> registry, DivingPiece piece) {
-		Identifier id = Fathoms.id("kelp_" + piece.id());
-		Item item = new Item(piece.properties(new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id))));
-		registry.accept(id, item);
-		return item;
 	}
 }

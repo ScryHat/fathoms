@@ -185,7 +185,7 @@ def spawn(name, weight, low, high):
     return {"type": name if ":" in name else f"minecraft:{name}", "weight": weight, "count": low if low == high else between(low, high)}
 
 
-def biome(name, water, fog, fog_end, ambient, spawns, vegetation):
+def biome(name, water, fog, fog_end, ambient, spawns, vegetation, currents=True):
     music = {"max_delay": 24000, "min_delay": 12000, "sound": "minecraft:music.under_water"}
     ores = [f"minecraft:{ore}" for ore in (
         "ore_dirt", "ore_gravel", "ore_granite_upper", "ore_granite_lower", "ore_diorite_upper", "ore_diorite_lower",
@@ -212,7 +212,8 @@ def biome(name, water, fog, fog_end, ambient, spawns, vegetation):
             "minecraft:visual/ambient_light_color": ambient,
         },
         "carvers": [],
-        "features": [[], [], [], [], [], [], ores, [], [], vegetation, [mod("ceiling")]],
+        # The currents come before the ruins, so that none runs through one.
+        "features": [[], [], [mod("currents")] if currents else [], [], [], [], ores, [], [], vegetation, [mod("ceiling")]],
     })
 
 
@@ -222,20 +223,20 @@ def biomes():
         "water_creature": [spawn("dolphin", 2, 1, 2), spawn("nautilus", 5, 1, 1), spawn("squid", 4, 1, 4),
                            spawn(mod("reef_shark"), 5, 1, 3)],
     }, ["minecraft:warm_ocean_vegetation", "minecraft:seagrass_warm", "minecraft:sea_pickle", mod("coral_garden"),
-        mod("vent_shallows")])
+        mod("vent_shallows")], currents=False)
     biome("twilight", "#1d4fa0", "#04162e", 72.0, "#16232e", {
         "monster": [spawn(mod("tiger_shark"), 12, 1, 1)],
         "underground_water_creature": [spawn("glow_squid", 10, 2, 4)],
         "water_ambient": [spawn("cod", 10, 3, 6), spawn("salmon", 10, 1, 5)],
         "water_creature": [spawn("squid", 6, 1, 4), spawn("nautilus", 3, 1, 1),
                            spawn(mod("whale_shark"), 1, 1, 1)],
-    }, ["minecraft:seagrass_deep_cold", "minecraft:kelp_cold", mod("kelp_forest"), mod("glow_patch"), mod("glow_patch_rare"), mod("vent_twilight")])
+    }, ["minecraft:seagrass_deep_cold", "minecraft:kelp_cold", mod("kelp_forest"), mod("glow_patch"), mod("glow_patch_rare")])
 
     biome("deep", "#12306e", "#020a18", 48.0, "#0c141c", {
         "monster": [spawn(mod("snatcher"), 12, 1, 1), spawn(mod("anglerfish"), 12, 1, 1), spawn(mod("great_white_shark"), 2, 1, 1)],
         "underground_water_creature": [spawn("glow_squid", 20, 2, 4)],
         "water_creature": [spawn("nautilus", 3, 1, 1)],
-    }, [mod("vent_twilight")])
+    }, [])
     biome("trench", "#0a1a44", "#01040a", 32.0, "#070b10", {
         "monster": [spawn(mod("snatcher"), 12, 1, 1), spawn(mod("anglerfish"), 12, 1, 1), spawn(mod("great_white_shark"), 2, 1, 1),
                     spawn(mod("giant_eel"), 30, 1, 1), spawn(mod("leviathan"), 3, 1, 1)],
@@ -275,8 +276,22 @@ def biomes():
             {"height": 1, "provider": {"id": "minecraft:soul_sand"}},
             {"height": 1000, "provider": {"id": "minecraft:bubble_column", "properties": {"drag": "false"}}},
         ]})
-    for name, chance in (("shallows", 9), ("twilight", 5)):
-        placed(f"vent_{name}", mod("vent"), {"type": "minecraft:rarity_filter", "chance": chance}, *here, in_water, rooted)
+    placed("vent_shallows", mod("vent"), {"type": "minecraft:rarity_filter", "chance": 9}, *here, in_water, rooted)
+    # Warm currents, always one down and one up beside each other. Each column starts at its own floor.
+    ways = []
+    for block, drag, side in (("magma_block", "true", -4), ("soul_sand", "false", 4)):
+        across = lambda middle: {"type": "minecraft:uniform", "min_inclusive": middle - 1, "max_inclusive": middle + 1}
+        ways.append({
+            "feature": {
+                "type": "minecraft:block_column", "direction": "up", "prioritize_tip": False,
+                "allowed_placement": {"type": "minecraft:matching_blocks", "blocks": "minecraft:water"},
+                "layers": [{"height": 1, "provider": {"id": f"minecraft:{block}"}},
+                           {"height": 1000, "provider": {"id": "minecraft:bubble_column", "properties": {"drag": drag}}}]},
+            # Often enough to hit all nine.
+            "placement": [{"type": "minecraft:count", "count": 80},
+                          {"type": "minecraft:offset", "x": across(side), "y": 0, "z": across(0)}, floor, in_water]})
+    write(f"{ID}/worldgen/feature/currents.json", {"type": "minecraft:sequence", "features": ways})
+    placed("currents", mod("currents"), {"type": "minecraft:rarity_filter", "chance": 24}, *here, in_water, rooted)
 
 
 # ---------------------------------------------------------------- ruins
@@ -562,7 +577,8 @@ def rules():
     write(f"{ID}/tags/block/portal_frame.json", {"values": [
         "minecraft:prismarine", "minecraft:prismarine_bricks", "minecraft:dark_prismarine"]})
     write("minecraft/tags/block/portals.json", {"values": [mod("portal")]})
-    write(f"{ID}/tags/item/repairs_kelp_gear.json", {"values": ["minecraft:dried_kelp"]})
+    for gear, (_, _, _, repair) in SETS.items():
+        write(f"{ID}/tags/item/repairs_{gear}_gear.json", {"values": [repair]})
     pieces = {"mask": ("head_armor", "leather_helmet", ["KKK", "KLK", "GGG"]),
               "suit": ("chest_armor", "leather_chestplate", ["KLK", "KKK", "KKK"]),
               "leggings": ("leg_armor", "leather_leggings", ["KKK", "KLK", "K K"]),
@@ -588,7 +604,7 @@ def rules():
     for piece, (tag, leather, pattern) in pieces.items():
         name = f"kelp_{piece}"
         worn = {"mask": "helmet", "flippers": "boots"}.get(piece, piece)
-        write(f"minecraft/tags/item/{tag}.json", {"values": [mod(name)] + [mod(f"{metal}_diving_{worn}") for metal in SUITS]})
+        write(f"minecraft/tags/item/{tag}.json", {"values": [mod(f"{gear}_{piece}") for gear in SETS] + [mod(f"{metal}_diving_{worn}") for metal in SUITS]})
         key = {"K": "minecraft:dried_kelp", "L": f"minecraft:{leather}"} | ({"G": "minecraft:glass"} if piece == "mask" else {})
         write(f"{ID}/recipe/{name}.json", {"type": "minecraft:crafting_shaped", "category": "equipment", "group": "kelp_gear",
                                            "key": key, "pattern": pattern, "result": {"id": mod(name)}})
@@ -600,10 +616,14 @@ def rules():
             "requirements": [["has_the_recipe", "has_kelp"]], "rewards": {"recipes": [mod(name)]}})
         asset(f"items/{name}", {"model": {"type": "minecraft:model", "model": mod(f"item/{name}")}})
         asset(f"models/item/{name}", {"parent": "minecraft:item/generated", "textures": {"layer0": mod(f"item/{name}")}})
+        for gear, (_, before, parts, _) in SETS.items():
+            if before:
+                better(f"{gear}_{piece}", mod(f"{before}_{piece}"), parts)
     suits()
-    asset("items/shark_skin", {"model": {"type": "minecraft:model", "model": mod("item/shark_skin")}})
-    asset("models/item/shark_skin", {"parent": "minecraft:item/generated", "textures": {"layer0": mod("item/shark_skin")}})
-    for gear in ("kelp", "sharkskin", "deepglow", "abyssal"):
+    for name in MATERIALS:
+        asset(f"items/{name}", {"model": {"type": "minecraft:model", "model": mod(f"item/{name}")}})
+        asset(f"models/item/{name}", {"parent": "minecraft:item/generated", "textures": {"layer0": mod(f"item/{name}")}})
+    for gear in SETS:
         asset(f"equipment/{gear}", {"layers": {"humanoid": [{"texture": mod(gear)}], "humanoid_leggings": [{"texture": mod(gear)}]}})
     asset("blockstates/portal", {"variants": {f"axis={axis}": {"model": mod(f"block/portal_{axis}")} for axis in "xz"}})
     for axis, low, high, faces in (("x", [0, 0, 6], [16, 16, 10], ("north", "south")), ("z", [6, 0, 0], [10, 16, 16], ("east", "west"))):
@@ -618,11 +638,10 @@ def rules():
     asset("lang/en_us", {
         "block.scryhatfathoms.ice_ceiling": "Ice Ceiling",
         "block.scryhatfathoms.portal": "Ocean Portal",
-        "item.scryhatfathoms.kelp_mask": "Kelp Mask",
-        "item.scryhatfathoms.kelp_suit": "Kelp Suit",
-        "item.scryhatfathoms.kelp_leggings": "Kelp Leggings",
-        "item.scryhatfathoms.kelp_flippers": "Kelp Flippers",
-        "item.scryhatfathoms.shark_skin": "Shark Skin",
+        **{f"item.scryhatfathoms.{gear}_{piece}": f"{title} {piece.title()}" for gear, (title, *_) in SETS.items()
+           for piece in ("mask", "suit", "leggings", "flippers")},
+        **{f"item.scryhatfathoms.{name}": title for name, (title, _) in MATERIALS.items()},
+        **{f"item.scryhatfathoms.gear.{name}": use for name, (_, use) in MATERIALS.items()},
         **{f"item.scryhatfathoms.{metal}_diving_{piece}": f"{title} Diving {piece.title()}" for metal, (title, *_) in SUITS.items()
            for piece in ("helmet", "suit", "leggings", "boots")},
         "item.scryhatfathoms.gear.suit.depth": "Holds at any depth until it wears out",
@@ -665,6 +684,32 @@ def rules():
         "message.scryhatfathoms.ring.broken": "The ring has gaps. Fill them with prismarine",
         "message.scryhatfathoms.ring.wrong_place": "Nothing happens. This only works in the Overworld",
     })
+
+
+# What creatures leave, and what it says about its use.
+MATERIALS = {"shark_skin": ("Shark Skin", "Two and a piece of Kelp gear, at a smithing table"),
+             "snatcher_hide": ("Snatcher Hide", "With a lure and a piece of Sharkskin gear, at a smithing table"),
+             "anglerfish_lure": ("Anglerfish Lure", "With a hide and a piece of Sharkskin gear, at a smithing table"),
+             "leviathan_scale": ("Leviathan Scale", "Two and a piece of Deepglow gear, at a smithing table")}
+
+# The swimming gear: what to call it, the set it is made from, what to add to that, and what repairs it.
+SETS = {"kelp": ("Kelp", None, None, "minecraft:dried_kelp"),
+        "sharkskin": ("Sharkskin", "kelp", (mod("shark_skin"), mod("shark_skin")), mod("shark_skin")),
+        "deepglow": ("Deepglow", "sharkskin", (mod("anglerfish_lure"), mod("snatcher_hide")), mod("snatcher_hide")),
+        "abyssal": ("Abyssal", "deepglow", (mod("leviathan_scale"), mod("leviathan_scale")), mod("leviathan_scale"))}
+
+
+def better(name, base, parts):
+    """At a smithing table, so enchantments stay."""
+    write(f"{ID}/recipe/{name}.json", {"type": "minecraft:smithing_transform", "template": parts[0], "base": base, "addition": parts[1],
+                                       "result": {"id": mod(name)}})
+    write(f"{ID}/advancement/recipes/{name}.json", {
+        "parent": "minecraft:recipes/root",
+        "criteria": {"has_part": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": parts[1]}]}},
+                     "has_the_recipe": {"trigger": "minecraft:recipe_unlocked", "conditions": {"recipes": mod(name)}}},
+        "requirements": [["has_the_recipe", "has_part"]], "rewards": {"recipes": [mod(name)]}})
+    asset(f"items/{name}", {"model": {"type": "minecraft:model", "model": mod(f"item/{name}")}})
+    asset(f"models/item/{name}", {"parent": "minecraft:item/generated", "textures": {"layer0": mod(f"item/{name}")}})
 
 
 # The metal suits: what to call them, the block to make them from and the ingot to repair them with.
@@ -710,12 +755,15 @@ def creatures():
                              ("whale_shark", "minecraft:bone", 4), ("snatcher", "minecraft:ink_sac", 3),
                              ("anglerfish", "minecraft:prismarine_crystals", 2), ("giant_eel", "minecraft:leather", 3),
                              ("leviathan", "minecraft:nautilus_shell", 5)):
-        drops = [(drop, most)] + ([(mod("shark_skin"), 2)] if name == "tiger_shark" else [])
+        # What to make gear from: 4 to 6 scales, so that two Leviathans are enough for all of it.
+        part = {"tiger_shark": ("shark_skin", 1, 2), "snatcher": ("snatcher_hide", 1, 1), "anglerfish": ("anglerfish_lure", 1, 1),
+                "leviathan": ("leviathan_scale", 4, 6)}.get(name)
+        drops = [(drop, 1, most)] + ([(mod(part[0]), *part[1:])] if part else [])
         write(f"{ID}/loot_table/entities/{name}.json", {"type": "minecraft:entity", "random_sequence": mod(f"entities/{name}"), "pools": [
             {"rolls": 1, "entries": [{"type": "minecraft:item", "name": drop, "modifier": [
-                {"type": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 1, "max": most}},
+                {"type": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": least, "max": most}},
                 {"type": "minecraft:enchanted_count_increase", "enchantment": "minecraft:looting",
-                 "count": {"type": "minecraft:uniform", "min": 0, "max": 1}}]}]} for drop, most in drops]})
+                 "count": {"type": "minecraft:uniform", "min": 0, "max": 1}}]}]} for drop, least, most in drops]})
         egg = f"{name}_spawn_egg"
         asset(f"items/{egg}", {"model": {"type": "minecraft:model", "model": mod(f"item/{egg}")}})
         asset(f"models/item/{egg}", {"parent": "minecraft:item/generated", "textures": {"layer0": mod(f"item/{egg}")}})

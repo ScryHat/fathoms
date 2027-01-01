@@ -1,0 +1,9 @@
+{
+	"type": "minecraft:smithing_transform",
+	"template": "scryhatfathoms:shark_skin",
+	"base": "scryhatfathoms:kelp_mask",
+	"addition": "scryhatfathoms:shark_skin",
+	"result": {
+		"id": "scryhatfathoms:sharkskin_mask"
+	}
+}

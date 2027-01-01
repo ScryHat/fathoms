@@ -66,6 +66,6 @@ abstract class LivingEntityMixin {
 	@ModifyReturnValue(method = "decreaseAirSupply", at = @At("RETURN"))
 	private int scryhatfathoms$saveAir(int left, @Local(argsOnly = true) int before) {
 		LivingEntity entity = (LivingEntity) (Object) this;
-		return left < before && DivingPiece.MASK.isWornBy(entity) && entity.getRandom().nextFloat() < Setting.KELP_AIR.part() ? before : left;
+		return left < before && entity.getRandom().nextFloat() < DivingPiece.MASK.bonus(entity, Setting.SetSettings::air) ? before : left;
 	}
 }

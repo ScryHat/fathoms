@@ -42,7 +42,7 @@ public final class Dive {
 	/** As cold as it gets in a metal suit that burns coal. */
 	private static final float CHILLY = 0.5F;
 	private static final int COLD_EVERY = 40;
-	/** Ticks to warm up fully at a fire, and by itself where it isn't cold. */
+	/** Ticks to warm up fully at a fire, and by itself where it isn't cold, or in a warm current. */
 	private static final int WARM_AFTER = 100;
 	private static final int FADES_AFTER = 1200;
 	/** How near a fire has to be. */
@@ -110,7 +110,8 @@ public final class Dive {
 
 	private void cold(ServerPlayer player) {
 		boolean deep = Depths.isOcean(player.level()) && Depths.depth(player) > Depths.SHALLOWS;
-		if (deep && Depths.isDiving(player)) {
+		boolean carried = deep && Currents.isIn(player);
+		if (deep && !carried && Depths.isDiving(player)) {
 			DivingSuit metal = DivingSuit.holding(player);
 			float warmth = metal != null ? DivingSuit.WARMTH : DivingPiece.warmth(player);
 			float colder = cold + coldness(Depths.depth(player)) * (1 - warmth) / Setting.WATER_COLD.ticks();
@@ -122,7 +123,7 @@ public final class Dive {
 			}
 			if (warm) {
 				cold -= 1F / WARM_AFTER;
-			} else if (!deep) {
+			} else if (!deep || carried) {
 				cold -= 1F / FADES_AFTER;
 			}
 		}
