@@ -10,7 +10,7 @@
 		],
 		"fabric-client-gametest": [
 			"com.scryhat.fathoms.FathomsClientTest", "com.scryhat.fathoms.FathomsLookTest",
-"com.scryhat.fathoms.GearLookTest", "com.scryhat.fathoms.creature.CreatureLookTest", "com.scryhat.fathoms.creature.CreatureHuntTest"
+"com.scryhat.fathoms.GearLookTest", "com.scryhat.fathoms.SuitTest", "com.scryhat.fathoms.creature.CreatureLookTest", "com.scryhat.fathoms.creature.CreatureHuntTest"
 		]
 	},
 	"mixins": [
