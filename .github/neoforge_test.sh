@@ -29,8 +29,8 @@ wait_for() {
 		echo "$there positioned 8 100 8 run summon scryhatfathoms:$creature"
 		echo "$there positioned 8 100 8 as @e[type=scryhatfathoms:$creature,limit=1] run say swims here: $creature"
 	done
+	echo "$there run setblock 8 120 8 minecraft:chest"
 	for item in $items; do
-		echo "$there run setblock 8 120 8 minecraft:chest"
 		echo "$there run item replace block 8 120 8 container.0 with scryhatfathoms:$item"
 	done
 	echo "$there run locate structure scryhatfathoms:ruin_twilight"
@@ -50,7 +50,7 @@ done
 for creature in $creatures; do
 	grep -q "swims here: $creature" "$log" || fail "$creature"
 done
-[ "$(grep -cE 'Replaced a slot' "$log")" -ge "$(wc -w <<< "$items")" ] || fail "an item"
+[ "$(grep -cE 'Replaced .*slot.* with \[' "$log")" -ge "$(wc -w <<< "$items")" ] || fail "an item"
 if grep -E 'Mixin apply .*failed|scryhatfathoms.*InjectionError|Unknown item|Couldn.t parse data file .scryhatfathoms' "$log"; then
 	exit 1
 fi
