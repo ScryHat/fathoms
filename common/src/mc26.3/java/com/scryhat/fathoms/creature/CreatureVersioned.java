@@ -24,7 +24,7 @@ public final class CreatureVersioned {
 	}
 
 	static void makeVulnerable(LivingEntity entity) {
-		entity.invulnerableTime = 0;
+		entity.damageCooldownTime = 0;
 	}
 
 	static Item.Properties egg(Item.Properties properties, EntityType<?> type) {
