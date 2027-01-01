@@ -29,7 +29,7 @@ import net.minecraft.world.phys.Vec3;
 public class Leviathan extends SeaHunter {
 	public static final int PARTS = 10;
 	/** From the middle of its head to the middle of its mouth. */
-	private static final double MOUTH = 2.4;
+	private static final double MOUTH = 2.6;
 	/** For how many ticks it looks for somebody who hides, and then leaves everybody alone. */
 	private static final int PATIENCE = 400;
 	private static final int TIRED = 800;

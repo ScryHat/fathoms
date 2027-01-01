@@ -10,6 +10,10 @@
   you up, too. Bubble columns that you build in this ocean are just as fast.
 - `/fathoms diving` changes the numbers of the new gear and the speed of the currents.
 
+## 0.9.1
+- The Leviathan has a shape of its own: a huge head on a narrow neck, a heavy chest with huge webbed fins and a tall sail, and a thin tail.
+  Its teeth are crooked, and lights run along its fins too.
+
 ## 0.9.0
 - New: metal diving suits in copper, iron, diamond and netherite. They go to any depth and carry 10 to 20 minutes of air, but
   they are heavy: you walk along the bottom, and Riptide doesn't work.

@@ -278,8 +278,9 @@ def biomes():
         ]})
     placed("vent_shallows", mod("vent"), {"type": "minecraft:rarity_filter", "chance": 9}, *here, in_water, rooted)
     # Warm currents, always one down and one up beside each other. Each column starts at its own floor.
+    # They are apart by as much in both directions, because older versions only know one distance for both.
     ways = []
-    for block, drag, side in (("magma_block", "true", -4), ("soul_sand", "false", 4)):
+    for block, drag, side in (("magma_block", "true", -3), ("soul_sand", "false", 3)):
         across = lambda middle: {"type": "minecraft:uniform", "min_inclusive": middle - 1, "max_inclusive": middle + 1}
         ways.append({
             "feature": {
@@ -287,7 +288,7 @@ def biomes():
                 "allowed_placement": {"type": "minecraft:matching_blocks", "blocks": "minecraft:water"},
                 "layers": [{"height": 1, "provider": {"id": f"minecraft:{block}"}},
                            {"height": 1000, "provider": {"id": "minecraft:bubble_column", "properties": {"drag": drag}}}]},
-            "placement": [{"type": "minecraft:offset", "x": across(side), "y": 0, "z": across(0)}, floor, in_water]})
+            "placement": [{"type": "minecraft:offset", "x": across(side), "y": 0, "z": across(side)}, floor, in_water]})
     write(f"{ID}/worldgen/feature/currents.json", {
         "type": "minecraft:random_boolean_selector", "feature_true": ways[0], "feature_false": ways[1]})
     # Often enough to hit all nine blocks of both.

@@ -7,6 +7,9 @@ import net.minecraft.util.Mth;
 
 /** The head leads, like with the eel. A second one of these draws only the lights, and only the ones that are on. */
 final class LeviathanModel extends EntityModel<HunterState> {
+	/** Which parts have fins. */
+	private static final int[] FIN_PARTS = {1, 4};
+
 	private final boolean lights;
 	private final ModelPart head;
 	private final ModelPart snout;
@@ -29,8 +32,8 @@ final class LeviathanModel extends EntityModel<HunterState> {
 			parts[i] = before.getChild(i < parts.length - 1 ? "part" + i : "tail");
 			before = parts[i];
 		}
-		fins = new ModelPart[] {parts[1].getChild("left_fin"), parts[1].getChild("right_fin"),
-				parts[5].getChild("left_back_fin"), parts[5].getChild("right_back_fin")};
+		fins = new ModelPart[] {parts[FIN_PARTS[0]].getChild("left_fin"), parts[FIN_PARTS[0]].getChild("right_fin"),
+				parts[FIN_PARTS[1]].getChild("left_back_fin"), parts[FIN_PARTS[1]].getChild("right_back_fin")};
 	}
 
 	@Override
@@ -42,7 +45,10 @@ final class LeviathanModel extends EntityModel<HunterState> {
 			parts[i].xRot = state.bendPitch[i];
 		}
 		for (int i = 0; i < fins.length; i++) {
-			fins[i].zRot += (i % 2 == 0 ? 1 : -1) * Mth.sin(state.stroke * 0.7F - i / 2) * 0.15F;
+			float side = i % 2 == 0 ? 1 : -1;
+			fins[i].zRot += side * Mth.sin(state.stroke * 0.7F - i / 2) * 0.2F;
+			// Folded back while it cruises, and spread when it has noticed somebody.
+			fins[i].yRot -= side * (1 - Math.clamp((state.lit - FIN_PARTS[i / 2]) / 2, 0, 1)) * 0.45F;
 		}
 		float awake = Math.clamp(state.lit / 3, 0, 1);
 		float breath = Mth.sin(state.ageInTicks * 0.05F);
@@ -56,6 +62,9 @@ final class LeviathanModel extends EntityModel<HunterState> {
 			}
 			for (int i = 0; i < parts.length; i++) {
 				parts[i].skipDraw = !isLit(state, i + 1);
+			}
+			for (int i = 0; i < fins.length; i++) {
+				fins[i].skipDraw = !isLit(state, FIN_PARTS[i / 2] + 1);
 			}
 		}
 	}

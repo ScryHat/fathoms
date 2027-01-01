@@ -599,8 +599,9 @@ def paint_eel(name, face, pixel, local, at):
 
 # ---------------------------------------------------------------- leviathan
 
-# Width, height and the height of the spines on its back, from the neck to the tail. Each part is 48 long. The same size looks the same.
-LEVIATHAN_BODY = [(34, 38, 12), (38, 42, 14), (38, 42, 14), (38, 42, 14), (34, 38, 12), (28, 32, 11), (22, 26, 10), (16, 20, 9), (10, 14, 8)]
+# Width, height and the height of the spines on its back: a narrow neck, a heavy chest, a waist, hips, and then ever thinner to the
+# tail. Each part is 48 long and begins with a ring that is wider than the rest. The same width looks the same.
+LEVIATHAN_BODY = [(24, 28, 9), (52, 56, 84), (42, 44, 88), (26, 28, 74), (32, 34, 13), (20, 22, 9), (14, 16, 8), (10, 12, 7), (6, 8, 6)]
 
 
 def leviathan():
@@ -609,29 +610,94 @@ def leviathan():
         return Bone(name, (side * at[0], at[1], at[2]), (turn[0], side * turn[1], side * turn[2]), [
             Box(name, 0 if side > 0 else -w, 0, 0, w, 0, d)])
 
+    def fangs(where, up):
+        """Single big teeth that stand every which way. Some stay outside of the closed mouth."""
+        return [Bone(f"{where}_fang{index}", (x, 1 if up else 15, z), turn, [
+            Box(f"leviathan_fang{long}", -1, -long if up else 0, -1, 2, long, 2),
+            Box("leviathan_fang_tip", -0.5, -long - 4 if up else long, -0.5, 1, 4, 1)]) for index, (x, z, long, turn) in enumerate(
+            # Side, place from the front, length, and how it leans.
+            [(-14, -47, 14, (0.25, 0, 0.3)), (7, -47, 9, (0.35, 0, -0.15)), (18.5, -38, 16, (-0.2, 0, 0.35)), (-18.5, -30, 9, (0.3, 0, -0.4)),
+             (-18.5, -18, 14, (-0.35, 0, -0.2)), (18.5, -15, 9, (0.15, 0, 0.5))] if up else
+            [(-7, -44, 16, (-0.3, 0, 0.2)), (13, -44, 14, (-0.15, 0, -0.25)), (-17, -37, 14, (0.2, 0, 0.4)), (17, -27, 9, (-0.3, 0, -0.35)),
+             (-17, -22, 9, (0.35, 0, 0.55)), (17, -19, 16, (0.3, 0, -0.35)), (-17, -9, 9, (-0.2, 0, 0.35))])]
+
     part = Bone("tail", (0, 0, 48), (0, 0, 0), [Box("leviathan_tail", 0, -26, -4, 0, 52, 46)])
     for index in range(len(LEVIATHAN_BODY) - 1, -1, -1):
         w, h, spines = LEVIATHAN_BODY[index]
-        fins = [fin(1, "left_fin", (15, 12, 10), (0, -0.5, 0.45), 52, 26), fin(-1, "right_fin", (15, 12, 10), (0, -0.5, 0.45), 52, 26)] if index == 1 \
-            else [fin(1, "left_back_fin", (11, 10, 10), (0, -0.7, 0.5), 30, 18), fin(-1, "right_back_fin", (11, 10, 10), (0, -0.7, 0.5), 30, 18)] \
-            if index == 5 else []
+        fins = [fin(1, "left_fin", (23, 10, 6), (0, -0.1, 0.42), 130, 126), fin(-1, "right_fin", (23, 10, 6), (0, -0.1, 0.42), 130, 126)] if index == 1 \
+            else [fin(1, "left_back_fin", (14, 8, 6), (0, -0.15, 0.4), 72, 68), fin(-1, "right_back_fin", (14, 8, 6), (0, -0.15, 0.4), 72, 68)] \
+            if index == 4 else []
         part = Bone(f"part{index}", (0, 0, 48 if index else 12), (0, 0, 0), [
             Box(f"leviathan_part{w}", -w / 2, 1 - h / 2, -2, w, h, 50),
+            Box(f"leviathan_ring{w}", -w / 2 - 3, -2 - h / 2, -4, w + 6, h + 6, 14),
             Box(f"leviathan_spines{w}", 0, 1 - h / 2 - spines, -2, 0, spines, 50)], [*fins, part])
-    return Bone("body", (0, 3, 0), (0, 0, 0), [Box("leviathan_skull", -18, -18, -20, 36, 36, 34)], [
-        Bone("snout", (0, -12, -18), (0.08, 0, 0), [
-            Box("leviathan_snout", -14, 0, -44, 28, 14, 46), Box("leviathan_upper_teeth", -13, 14, -43, 26, 13, 40)]),
+    return Bone("body", (0, 2, 0), (0, 0, 0), [Box("leviathan_skull", -22, -21, -20, 44, 42, 34)], [
+        Bone("snout", (0, -14, -18), (0.08, 0, 0), [
+            Box("leviathan_snout", -17, -4, -44, 34, 20, 46), Box("leviathan_upper_teeth", -16, 16, -43, 32, 14, 40)], fangs("upper", False)),
         Bone("jaw", (0, 2, -16), (0.08, 0, 0), [
-            Box("leviathan_jaw", -15, 0, -47, 30, 14, 48), Box("leviathan_lower_teeth", -13, -11, -45, 26, 11, 40)]),
+            Box("leviathan_jaw", -19, 0, -49, 38, 20, 50), Box("leviathan_lower_teeth", -16, -12, -47, 32, 12, 42)], fangs("lower", True)),
         # They open when it has noticed somebody.
-        Bone("left_frill", (17, 0, -4), (0, -1.25, 0), [Box("leviathan_frill", 0, -20, 0, 34, 40, 0)]),
-        Bone("right_frill", (-17, 0, -4), (0, 1.25, 0), [Box("leviathan_frill_right", -34, -20, 0, 34, 40, 0)]),
+        Bone("left_frill", (21, 0, 0), (0, -1.25, 0), [Box("leviathan_frill", 0, -20, 0, 34, 40, 0)]),
+        Bone("right_frill", (-21, 0, 0), (0, 1.25, 0), [Box("leviathan_frill_right", -34, -20, 0, 34, 40, 0)]),
         part])
 
 
 LEVIATHAN_COLORS = [(8, 9, 16), (15, 18, 30), (23, 29, 45), (34, 44, 62), (50, 64, 82), (78, 92, 102), (116, 126, 124), (60, 104, 108),
                     (44, 10, 26), (84, 20, 36), (132, 40, 50), (212, 218, 198), (164, 172, 158)]
 LIGHT, LIGHT_EDGE = (176, 255, 236), (64, 196, 204)
+
+
+# How tall the sail on its back is, for each spine from its chest to its hips, 12 pixels apart. It goes over three parts of the body.
+# For each of these: where it begins, and how much lower its back is than that of the chest.
+SAIL = [56, 76, 84, 81, 74, 65, 56, 47, 38, 30, 22, 15, 9]
+SAIL_PARTS = {52: (0, 0), 42: (48, 6), 26: (96, 14)}
+
+
+def sail(z, up, width):
+    """Long spines that lean back, with skin between them that hangs in, and lights along the spines."""
+    begin, lower = SAIL_PARTS[width]
+    up -= lower
+    at = (begin + z - max(0, up) * 0.35) / 12
+    spine = round(at)
+    if not 0 <= at <= len(SAIL) - 1:
+        return None
+    if abs(at - spine) * 12 < (1.5 if up < SAIL[spine] * 0.5 else 1):
+        if up > SAIL[spine]:
+            return None
+        if up > 6 and (SAIL[spine] - up) % 16 < 2.5:
+            return (60, 104, 108), LIGHT
+        return (50, 64, 82)
+    low, high = SAIL[math.floor(at)], SAIL[math.ceil(at)]
+    top = low + (high - low) * (at % 1)
+    if up > top * (0.95 - 0.3 * abs(at - spine)):
+        return None
+    return (84, 20, 36) if up < top * 0.45 else (44, 10, 26)
+
+
+def webbed(out, back, long, root, rays):
+    """A fin: spines that spread from its root, with skin between them that hangs in, and lights along the spines."""
+    angle, far = math.atan2(back - root * 0.3, out + root), math.hypot(back - root * 0.3, out + root) - root * 0.6
+    first, last = -0.12, 1.25
+    at = (angle - first) / (last - first) * (rays - 1)
+    nearest_ray = round(at)
+    if not -0.3 < at < rays - 0.7 or far < 0:
+        return None
+    # How far from its closest spine, in pixels. The spines are shorter to the back.
+    aside = abs(at - nearest_ray) * (last - first) / (rays - 1) * (far + root * 0.6)
+    reach = long * (1 - 0.5 * (max(0, at) / (rays - 1)) ** 1.5)
+    if aside < (1.6 if far < long * 0.45 else 1):
+        if far > reach:
+            return None
+        if far > 8 and (far + nearest_ray * 5) % 17 < 2.2:
+            return (60, 104, 108), LIGHT
+        return (50, 64, 82) if far < reach * 0.8 else (78, 92, 102)
+    between = abs(at - nearest_ray)
+    if far > reach * (0.98 - 0.28 * between) or at < 0 or at > rays - 1:
+        return None
+    # Torn in a few places, and darker to its edge.
+    if random_at("torn", rays, int(at)) > 0.55 and abs(at % 1 - 0.5) < 0.07 and far > reach * 0.62:
+        return None
+    return (84, 20, 36) if far < reach * 0.5 else (44, 10, 26)
 
 
 def paint_leviathan(name, face, pixel, local, at):
@@ -643,11 +709,16 @@ def paint_leviathan(name, face, pixel, local, at):
             return None
         upper = "upper" in name
         row = j if upper else h - 1 - j
-        # Needles of different lengths, two pixels wide at their root.
-        gap = 6 if face == "front" else 5
-        which, across = divmod(i + 1, gap)
-        long = (1, 0.55, 0.8, 0.5)[(which + (not upper)) % 4] * h
-        if across > 1 or row >= long or across == 1 and row > long * 0.6:
+        # Crooked needles: each has its own length and leans its own way.
+        for which in range(-1, w // 5 + 2):
+            own = random_at("tooth", name, face, which)
+            root = which * 5 + random_at("place", name, face, which) * 3
+            lean = (own - 0.5) * 0.7
+            long = (0.3 + 0.7 * random_at("length", name, face, which)) * h
+            off = i - root - row * lean
+            if row < long and 0 <= off < (2 if row < long * 0.55 else 1):
+                break
+        else:
             return None
         return (164, 172, 158) if row < 2 else (212, 218, 198)
     if name.startswith("leviathan_frill"):
@@ -667,21 +738,16 @@ def paint_leviathan(name, face, pixel, local, at):
     if name.endswith("fin"):
         if face not in ("top", "bottom"):
             return None
-        out = abs(lx)
-        back = 26 if "back" not in name else 18
-        wide = 52 if "back" not in name else 30
-        # Narrower to its tip, which bends back.
-        front, rear = back * 0.55 * (out / wide) ** 2, back * (1 - 0.25 * (out / wide) ** 2) - (int(out) // 4 % 2) * 1.5
-        if not front <= lz <= rear:
-            return None
-        if lz < front + 3:
-            return (34, 44, 62)
-        return (23, 29, 45) if int(out) // 4 % 2 else (15, 18, 30)
+        return webbed(abs(lx), lz, *((138, 18, 8) if "back" not in name else (75, 12, 6)))
+    if name.startswith("leviathan_fang"):
+        return (164, 172, 158) if j < 3 and face not in ("top", "bottom") else (212, 218, 198)
     if "spines" in name:
         if face not in ("left", "right"):
             return None
-        # One spine every 10 pixels, leaning back.
         up = h - 1 - j
+        if h > 20:
+            return sail(lz, up, int(name[len("leviathan_spines"):]))
+        # One spine every 10 pixels, leaning back.
         along = (lz + 2 - up * 0.7) % 10
         if up > h * 0.35 and along > 3.2 - up * 0.12 or up >= h - int(lz + 2) // 10 % 2 * 3:
             return None
@@ -702,7 +768,7 @@ def paint_leviathan(name, face, pixel, local, at):
             return (34, 44, 62)
         return (132, 40, 50) if int(abs(lx)) < 3 and name == "leviathan_jaw" else (84, 20, 36) if j % 6 < 4 else (44, 10, 26)
     if name == "leviathan_skull" and face == "front":
-        if abs(lx) < 13 and -8 < ly < 12:
+        if abs(lx) < 16 and -9 < ly < 14:
             return (8, 9, 16) if abs(lx) < 8 and -4 < ly < 8 else (44, 10, 26)
     side = face in ("left", "right")
     # How many pixels from the front edge.
@@ -719,6 +785,14 @@ def paint_leviathan(name, face, pixel, local, at):
     if name == "leviathan_jaw" and side and j in (4, 5) and ahead % 7 < 2:
         return unlit, LIGHT
     body = "part" in name
+    ring = "ring" in name
+    if ring and side and 4 <= ahead < 10 and 0 <= j - round(h * 0.4) < 6:
+        # The biggest lights are on the rings.
+        return unlit, LIGHT_EDGE if ahead in (4, 9) or j - round(h * 0.4) in (0, 5) else LIGHT
+    if ring and not (face == "bottom" or side and ly > h * 0.27 + 1):
+        if face in ("front", "back"):
+            return (15, 18, 30)
+        return (50, 64, 82) if lz < -2 else (8, 9, 16) if lz > 8 else (34, 44, 62) if noise((lx, ly, lz), 6, 5) > 0.55 else (23, 29, 45)
     if body and side:
         # A row of big lights along its middle, and a row of small ones below.
         big = ahead % 16 - 6
@@ -862,7 +936,7 @@ CREATURES = {
     "snatcher": ("Snatcher", snatcher, paint_snatcher, SNATCHER_COLORS, 128, 128, "Snatcher, a squid that hunts"),
     "anglerfish": ("Anglerfish", anglerfish, paint_angler, ANGLER_COLORS, 128, 64, "anglerfish"),
     "giant_eel": ("GiantEel", eel, paint_eel, EEL_COLORS, 256, 128, "giant eel"),
-    "leviathan": ("Leviathan", leviathan, paint_leviathan, LEVIATHAN_COLORS, 512, 512, "leviathan"),
+    "leviathan": ("Leviathan", leviathan, paint_leviathan, LEVIATHAN_COLORS, 1024, 1024, "leviathan"),
 }
 EGGS = {"reef_shark": ((128, 119, 104), (78, 72, 72), (222, 216, 192), (236, 232, 214)),
         "tiger_shark": ((62, 76, 87), (24, 31, 39), (190, 194, 184), (200, 204, 190)),

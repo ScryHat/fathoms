@@ -129,6 +129,9 @@ def feature(value):
         config["to_place"] = provider(config["to_place"])
     if "layers" in config:
         config["layers"] = [layer | {"provider": provider(layer["provider"])} for layer in config["layers"]]
+    for key in ("feature_true", "feature_false"):
+        if key in config:
+            config[key] = placed_feature(config[key])
     return {"type": value["type"], "config": config}
 
 
@@ -139,6 +142,8 @@ def placed_feature(value):
         assert entry["x"] == entry["z"]
         return {"type": "minecraft:random_offset", "xz_spread": entry["x"], "y_spread": 0}
 
+    if isinstance(value["feature"], dict):
+        value = value | {"feature": feature(value["feature"])}
     return value | {"placement": [placement(entry) for entry in value["placement"]]}
 
 
