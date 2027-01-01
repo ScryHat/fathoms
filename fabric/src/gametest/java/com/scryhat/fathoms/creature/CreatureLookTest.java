@@ -33,11 +33,20 @@ public class CreatureLookTest implements FabricClientGameTest {
 			TestServerContext server = world.getServer();
 			server.runCommand("gamemode spectator @a");
 			context.runOnClient(client -> client.options.gamma().set(1.0));
-			server.runOnServer(s -> Setting.ALL.stream().filter(setting -> setting.name.equals("spawning")).forEach(setting -> setting.set(0)));
+			server.runOnServer(s -> Setting.ALL.forEach(setting -> setting.set(setting.name.equals("spawning") ? 0 : setting.usual)));
 			if (spawns) {
 				for (int depth : new int[] {60, 190, 330}) {
 					spawning(context, server, depth);
 				}
+				return;
+			}
+			if ("anglerfish".equals(System.getenv("FATHOMS_CREATURE"))) {
+				pictures(context, server, Creatures.anglerfish, "anglerfish", 330, 0.5);
+				Vec3 at = openWater(server, 330);
+				context.runOnClient(client -> client.options.gamma().set(0.0));
+				server.runCommand("effect clear @a");
+				pose(server, Creatures.anglerfish, at, -45, SeaHunter.CALM);
+				picture(context, server, "anglerfish-10-blocks-away-in-the-dark", at.add(7, 0.5, 7), at);
 				return;
 			}
 			together(context, server);

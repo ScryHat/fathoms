@@ -85,10 +85,6 @@ public class Snatcher extends SeaHunter {
 		}
 	}
 
-	private boolean isFacing(Vec3 at) {
-		return Vec3.directionFromRotation(getXRot(), getYRot()).dot(at.subtract(center()).normalize()) > 0.9;
-	}
-
 	private void hold(ServerLevel level, LivingEntity prey, Vec3 at) {
 		if (moodTicks > Setting.SNATCHER_GRIP.ticks() || hurt >= Setting.SNATCHER_RELEASE.get() || !prey.isInWater()
 				|| center().distanceTo(at) > ARMS + 3) {
@@ -106,7 +102,7 @@ public class Snatcher extends SeaHunter {
 			player.connection.send(new ClientboundSetEntityMotionPacket(player));
 		}
 		if (moodTicks % 20 == 10) {
-			doHurtTarget(level, prey);
+			bite(level, prey);
 		}
 	}
 

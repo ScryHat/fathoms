@@ -88,6 +88,16 @@ public final class Setting {
 	public static final Setting WATER_HUNGER = new Setting(Kind.DIVING, WATER, "blocks_per_hunger", 50, 1, 10000);
 	/** How many seconds it takes to be fully cold without gear, right where the cold starts. */
 	public static final Setting WATER_COLD = new Setting(Kind.DIVING, WATER, "cold_after", 120, 1, 10000);
+	private static final String ANGLERFISH = "anglerfish";
+	public static final Setting ANGLERFISH_HEALTH = new Setting(ANGLERFISH, "health", 16, 1, 1000);
+	/** About 7 hearts through full Kelp gear: one snap leaves a healthy player alive, and a second one does not. */
+	public static final Setting ANGLERFISH_DAMAGE = new Setting(ANGLERFISH, "damage", 15, 0, 100);
+	public static final Setting ANGLERFISH_SPEED = new Setting(ANGLERFISH, "speed", 12, 1, 30);
+	/** How far away it turns to players, in blocks. */
+	public static final Setting ANGLERFISH_RANGE = new Setting(ANGLERFISH, "range", 16, 0, 64);
+	/** How close they have to come before it snaps, in blocks. */
+	public static final Setting ANGLERFISH_SNAP = new Setting(ANGLERFISH, "snap", 5, 0, 32);
+	public static final Setting ANGLERFISH_SPAWNING = new Setting(ANGLERFISH, "spawning", 50, 0, 100);
 
 	public static final List<Setting> ALL = List.copyOf(EVERY);
 
@@ -179,6 +189,10 @@ public final class Setting {
 		}
 		JsonObject all = new JsonObject();
 		for (Setting setting : of(kind)) {
+			if (setting.value == setting.usual) {
+				// Left out, so that it follows when a new version changes what is usual.
+				continue;
+			}
 			if (!all.has(setting.owner)) {
 				all.add(setting.owner, new JsonObject());
 			}

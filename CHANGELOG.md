@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.0
+- New creature: the Anglerfish waits in the Deep and the Trench behind a light like a far campfire. It doesn't chase, but its snap
+  takes about 7 hearts through full Kelp gear. Then it drifts back for a few seconds.
+- Bites of all creatures count fully right after the pressure or the cold hurt you. Before, they often did almost nothing.
+- The settings files only keep the numbers that you changed, so the others follow when a new version changes them.
+
 ## 0.5.1
 - Kelp gear is now clearly the first set, with room for better ones. Together it holds 2 minutes of air.
   - The suit's tank has 75 more seconds of air (it was 30), and the mask uses 25% less (it was 50%).

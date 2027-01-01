@@ -443,6 +443,84 @@ def paint_snatcher(name, face, pixel, local, at):
     return color
 
 
+# ---------------------------------------------------------------- anglerfish
+
+def anglerfish():
+    def fin(side, name):
+        return Bone(name, (side * 6, 2, 1), (0, side * -0.5, side * 0.5), [
+            Box("angler_left_fin" if side > 0 else "angler_right_fin", 0 if side > 0 else -6, 0, 0, 6, 0, 6)])
+
+    return Bone("body", (0, 17, 0), (0, 0, 0), [Box("trunk", -6, -7, -4, 12, 13, 12)], [
+        Bone("snout", (0, -5, -3), (-0.1, 0, 0), [Box("snout", -5, 0, -5, 10, 5, 6), Box("upper_teeth", -4, 5, -4, 8, 4, 4)]),
+        # The lower jaw sticks out, so that its long teeth stand in front of the upper one.
+        Bone("jaw", (0, 3, -2), (-0.1, 0, 0), [Box("jaw", -6, 0, -9, 12, 4, 7), Box("lower_teeth", -5.5, -5, -8, 11, 5, 6)]),
+        Bone("stalk", (0, -6, -2), (0.45, 0, 0), [Box("stalk", -0.5, -10, -0.5, 1, 10, 1)], [
+            Bone("stalk_end", (0, -9.5, 0), (1.25, 0, 0), [Box("stalk_end", -0.5, -8, -0.5, 1, 8, 1)], [
+                Bone("lure", (0, -8, 0), (0, 0, 0), [Box("lure", -1.5, -3, -1.5, 3, 3, 3)])])]),
+        Bone("crest", (0, -7, 1), (0, 0, 0), [Box("crest", 0, -4, 0, 0, 4, 7)]),
+        fin(1, "left_fin"), fin(-1, "right_fin"),
+        Bone("tail", (0, -1, 7), (0, 0, 0), [Box("tail", -3, -4, 0, 6, 8, 6)], [
+            Bone("tail_fin", (0, 0, 5), (0, 0, 0), [Box("tail_fin", 0, -6, 0, 0, 12, 8)])])])
+
+
+# From almost black to a brown that leans to purple, and the fire of its lure.
+ANGLER_COLORS = [(14, 10, 16), (27, 19, 27), (42, 30, 36), (60, 43, 46), (82, 60, 58), (112, 84, 74), (206, 200, 176), (168, 160, 138), (60, 12, 22),
+                 (92, 22, 30), (170, 186, 180), (255, 236, 170), (255, 184, 76), (226, 116, 34), (134, 60, 30)]
+
+
+def paint_angler(name, face, pixel, local, at):
+    i, j, w, h = pixel
+    x, y, z = at
+    if name == "lure":
+        # Like a campfire or a lantern far away.
+        middle = i == 1 and j == 1
+        color = (255, 236, 170) if middle or face == "bottom" else (255, 184, 76) if (i + j) % 2 else (226, 116, 34)
+        return color, color
+    if name == "stalk_end" and face not in ("top", "bottom") and j < 2:
+        return (134, 60, 30), (74, 32, 14)
+    if "teeth" in name:
+        if face in ("top", "bottom", "back"):
+            return None
+        row = j if name == "upper_teeth" else h - 1 - j
+        # Needles, every other one short.
+        place = (i + (face == "front")) % 4
+        if place % 2 or place == 2 and row >= h - 2:
+            return None
+        return (168, 160, 138) if row == 0 else (206, 200, 176)
+    if name == "jaw" and face == "top" or name == "snout" and face == "bottom" or name == "trunk" and face == "front" and j > 6 and 0 < i < w - 1:
+        return (92, 22, 30) if noise(at, 2.5, 4) > 0.5 else (60, 12, 22)
+    if name in ("crest", "tail_fin") or name.startswith("angler"):
+        # Torn skin between spines, which end at different lengths.
+        if name.startswith("angler"):
+            if face not in ("top", "bottom"):
+                return None
+            along, out, longest = int(local[2]), abs(local[0]), 6
+        elif face not in ("left", "right"):
+            return None
+        elif name == "crest":
+            along, out, longest = int(local[2]), -local[1], 4
+        else:
+            along, out, longest = int(local[1] + 6), local[2], 8
+        spine = along % 2 == 0
+        if out > longest - (0 if spine else 2) - random_at(name, along) * 1.5:
+            return None
+        return (82, 60, 58) if spine else (42, 30, 36)
+    if name == "snout" and face in ("left", "right"):
+        ahead = w - 1 - i if face == "right" else i
+        if ahead == 3 and j == 1:
+            return (170, 186, 180), (96, 110, 106)
+        if 2 <= ahead <= 4 and j <= 2:
+            return (14, 10, 16)
+    tone = noise(at, 3.5, 2) + 0.2 * (face == "top") - 0.2 * (face == "bottom")
+    color = (60, 43, 46) if tone > 0.72 else (42, 30, 36) if tone > 0.4 else (27, 19, 27)
+    if name == "trunk" and face in ("left", "right") and j > 8 and noise(at, 3, 5) > 0.5:
+        color = (82, 60, 58)
+    if name in ("trunk", "tail", "jaw") and face != "bottom" and i % 4 == 1 and j % 4 == 2 and random_at(name, face, i, j) > 0.45:
+        # Warts.
+        color = (112, 84, 74)
+    return color
+
+
 # ---------------------------------------------------------------- output
 
 def java(name, root, width, height, what):
@@ -554,19 +632,22 @@ CREATURES = {
     "great_white_shark": ("GreatWhiteShark", WHITE.shape, WHITE.paint, WHITE.colors, 256, 256, "great white shark"),
     "whale_shark": ("WhaleShark", WHALE.shape, WHALE.paint, WHALE.colors, 256, 256, "whale shark"),
     "snatcher": ("Snatcher", snatcher, paint_snatcher, SNATCHER_COLORS, 128, 128, "Snatcher, a squid that hunts"),
+    "anglerfish": ("Anglerfish", anglerfish, paint_angler, ANGLER_COLORS, 128, 64, "anglerfish"),
 }
 EGGS = {"reef_shark": ((128, 119, 104), (78, 72, 72), (222, 216, 192), (236, 232, 214)),
         "tiger_shark": ((62, 76, 87), (24, 31, 39), (190, 194, 184), (200, 204, 190)),
         "great_white_shark": ((101, 112, 118), (42, 50, 62), (226, 226, 214), (190, 193, 184)),
         "whale_shark": ((48, 69, 94), (20, 32, 52), (168, 182, 180), (206, 214, 204)),
-        "snatcher": ((112, 26, 38), (40, 6, 18), (164, 72, 72), (255, 196, 62))}
+        "snatcher": ((112, 26, 38), (40, 6, 18), (164, 72, 72), (255, 196, 62)),
+        "anglerfish": ((60, 43, 46), (20, 14, 21), (112, 84, 74), (255, 184, 76))}
 POSES = {
     **{name: {"jaw": (0.7, 0, 0), "snout": (-0.28, 0, 0), "tail": (0, 0.2, 0), "tail_end": (0, 0.25, 0), "fluke": (0, 0.2, 0)}
        for name in ("reef_shark", "tiger_shark", "great_white_shark", "whale_shark")},
     "snatcher": {f"arm{i}": (-0.55, 0, 0) for i in range(ARMS)},
+    "anglerfish": {"jaw": (0.65, 0, 0), "snout": (-0.35, 0, 0), "tail": (0, 0.25, 0)},
 }
 
-ZOOM = {"reef_shark": 18, "great_white_shark": 4.5, "whale_shark": 4}
+ZOOM = {"anglerfish": 16, "reef_shark": 18, "great_white_shark": 4.5, "whale_shark": 4}
 
 if __name__ == "__main__":
     for key, (name, shape, painter, palette, width, height, what) in CREATURES.items():

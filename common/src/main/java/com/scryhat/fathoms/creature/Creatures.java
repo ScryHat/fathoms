@@ -29,6 +29,7 @@ public final class Creatures {
 	public static EntityType<Shark> greatWhiteShark;
 	public static EntityType<WhaleShark> whaleShark;
 	public static EntityType<Snatcher> snatcher;
+	public static EntityType<Anglerfish> anglerfish;
 	private static final List<Item> EGGS = new ArrayList<>();
 
 	private Creatures() {
@@ -45,6 +46,8 @@ public final class Creatures {
 				EntityType.Builder.of(WhaleShark::new, MobCategory.WATER_CREATURE).sized(3.6F, 2.4F).eyeHeight(1.2F));
 		snatcher = register(registry, "snatcher", Setting.SNATCHER_SPAWNING, 1, 80,
 				EntityType.Builder.of(Snatcher::new, MobCategory.MONSTER).sized(1.3F, 1.1F).eyeHeight(0.6F).notInPeaceful());
+		anglerfish = register(registry, "anglerfish", Setting.ANGLERFISH_SPAWNING, 2, 48,
+				EntityType.Builder.of(Anglerfish::new, MobCategory.MONSTER).sized(0.9F, 0.9F).eyeHeight(0.55F).notInPeaceful());
 	}
 
 	private static <T extends SeaHunter> EntityType<T> register(BiConsumer<Identifier, EntityType<?>> registry, String name, Setting spawning,

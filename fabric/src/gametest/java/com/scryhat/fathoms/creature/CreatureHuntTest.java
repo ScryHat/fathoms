@@ -34,6 +34,7 @@ public class CreatureHuntTest implements FabricClientGameTest {
 			TestServerContext server = world.getServer();
 			context.runOnClient(client -> client.options.gamma().set(1.0));
 			server.runOnServer(s -> {
+				Setting.ALL.forEach(setting -> setting.set(setting.usual));
 				Setting.ALL.stream().filter(setting -> setting.name.equals("spawning")).forEach(setting -> setting.set(0));
 			});
 			for (String piece : new String[] {"head kelp_mask", "chest kelp_suit", "legs kelp_leggings", "feet kelp_flippers"}) {
@@ -48,7 +49,10 @@ public class CreatureHuntTest implements FabricClientGameTest {
 				shark(context, server, Creatures.tigerShark, 2);
 				command(context, server);
 				shark(context, server, Creatures.greatWhiteShark, 1);
+			} else if ("anglerfish".equals(System.getenv("FATHOMS_CREATURE"))) {
+				anglerfish(context, server);
 			} else {
+				anglerfish(context, server);
 				gentle(context, server);
 				snatcher(context, server);
 			}
@@ -112,6 +116,34 @@ public class CreatureHuntTest implements FabricClientGameTest {
 		}
 		check(circling > 30, "The shark circles only for " + circling);
 		check(bites >= enough, "The shark bites only " + bites + " times");
+	}
+
+	private static void anglerfish(ClientGameTestContext context, TestServerContext server) {
+		start(context, server, Creatures.anglerfish, new Vec3(7, -1, 6), 320);
+		context.waitTicks(60);
+		Look waiting = look(server, Creatures.anglerfish);
+		log(-4, waiting);
+		check(waiting.mood == SeaHunter.HUNTING && waiting.distance > 6, "The anglerfish doesn't wait: " + waiting);
+		// Somebody comes closer.
+		server.runOnServer(s -> {
+			ServerPlayer player = s.getPlayerList().getPlayers().getFirst();
+			SeaHunter hunter = s.getLevel(Fathoms.OCEAN).getEntities(Creatures.anglerfish, entity -> true).getFirst();
+			player.teleportTo(hunter.getX() - 3, hunter.getY(), hunter.getZ() - 2.5);
+		});
+		int bites = 0;
+		float health = look(server, Creatures.anglerfish).health;
+		for (int i = 0; i < 60; i++) {
+			context.waitTicks(4);
+			Look look = look(server, Creatures.anglerfish);
+			log(i, look);
+			if (look.health < health - 4) {
+				System.out.println("Hunt: snapped, " + health + " to " + look.health);
+				check(look.health < health - 12, "The snap is too weak");
+				picture(context, server, Creatures.anglerfish, "anglerfish-bite-" + ++bites);
+			}
+			health = look.health;
+		}
+		check(bites >= 1, "The anglerfish doesn't bite");
 	}
 
 	private static void snatcher(ClientGameTestContext context, TestServerContext server) {

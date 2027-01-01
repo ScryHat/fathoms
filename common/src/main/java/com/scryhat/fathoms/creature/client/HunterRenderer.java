@@ -31,7 +31,8 @@ public final class HunterRenderer extends MobRenderer<SeaHunter, HunterState, En
 
 	/** By the name of the creature. */
 	public static Map<String, EntityRendererProvider<SeaHunter>> all() {
-		return Map.of("reef_shark", context -> shark(context, "reef_shark", ReefSharkShape.create(), 0.4F),
+		return Map.of("anglerfish", context -> new HunterRenderer(context, "anglerfish", new AnglerfishModel(), 0.5F, true),
+				"reef_shark", context -> shark(context, "reef_shark", ReefSharkShape.create(), 0.4F),
 				"tiger_shark", context -> shark(context, "tiger_shark", TigerSharkShape.create(), 0.8F),
 				"great_white_shark", context -> shark(context, "great_white_shark", GreatWhiteSharkShape.create(), 1.5F),
 				"whale_shark", context -> shark(context, "whale_shark", WhaleSharkShape.create(), 2),

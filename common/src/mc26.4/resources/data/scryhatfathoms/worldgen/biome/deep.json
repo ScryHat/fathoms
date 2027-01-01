@@ -30,6 +30,11 @@
 							"count": 1
 						},
 						{
+							"type": "scryhatfathoms:anglerfish",
+							"weight": 12,
+							"count": 1
+						},
+						{
 							"type": "scryhatfathoms:great_white_shark",
 							"weight": 2,
 							"count": 1

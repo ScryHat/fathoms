@@ -6,6 +6,7 @@ import java.util.function.Predicate;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
 
 /** What differs between Minecraft versions. This is for 26.1. */
@@ -20,6 +21,10 @@ public final class CreatureVersioned {
 
 	public static ArgumentType<Double> number(double lowest, double highest) {
 		return DoubleArgumentType.doubleArg(lowest, highest);
+	}
+
+	static void makeVulnerable(LivingEntity entity) {
+		entity.invulnerableTime = 0;
 	}
 
 	static Item.Properties egg(Item.Properties properties, EntityType<?> type) {

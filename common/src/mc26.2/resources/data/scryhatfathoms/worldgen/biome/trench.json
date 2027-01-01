@@ -78,6 +78,12 @@
 				"maxCount": 1
 			},
 			{
+				"type": "scryhatfathoms:anglerfish",
+				"weight": 12,
+				"minCount": 1,
+				"maxCount": 1
+			},
+			{
 				"type": "scryhatfathoms:great_white_shark",
 				"weight": 2,
 				"minCount": 1,

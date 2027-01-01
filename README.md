@@ -55,6 +55,7 @@ On a dedicated server, a changed `swim_speed` doesn't reach the players, and wit
 | Great White Shark | Deep and Trench, rare | The same, but much bigger and harder to kill. |
 | Whale Shark | Twilight, rare | Huge, and never attacks. |
 | Snatcher | Deep and Trench | A squid that creeps up, grabs you, and bites while it drags you down. Hurt it enough and it lets go. |
+| Anglerfish | Deep and Trench | Waits behind a light that looks like a far campfire, and snaps at who comes close. It doesn't chase. |
 
 Sharks smell wounded players from twice as far, and circle them for half as long.
 
@@ -64,7 +65,7 @@ Operators can change the numbers while playing, for the creatures that are alrea
 - `/fathoms creature tiger_shark reset` brings back all of them.
 
 Health and damage are in half hearts, speeds in blocks per second, ranges in blocks, times in seconds, and spawning is from 0 (none)
-to 100. The Snatcher also has `grip` (how long it holds on), `release` (how much damage makes it let go) and `drag` (how fast it
+to 100. The Anglerfish has `snap` (how close you get before it bites), and the Snatcher has `grip` (how long it holds on), `release` (how much damage makes it let go) and `drag` (how fast it
 pulls you down). They are kept in `config/scryhatfathoms-creatures.json`.
 
 ## Diving

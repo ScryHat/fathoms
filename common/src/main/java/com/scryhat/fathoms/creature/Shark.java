@@ -131,7 +131,7 @@ public class Shark extends SeaHunter {
 		Vec3 look = Vec3.directionFromRotation(getXRot(), getYRot());
 		boolean ahead = look.dot(at.subtract(center()).normalize()) > 0.7;
 		if (ahead && center().distanceTo(at) < reach + 0.9 || prey.getBoundingBox().intersects(getBoundingBox())) {
-			doHurtTarget(level, prey);
+			bite(level, prey);
 			swimOn();
 		} else if (moodTicks > 80 || !prey.isInWater()) {
 			swimOn();

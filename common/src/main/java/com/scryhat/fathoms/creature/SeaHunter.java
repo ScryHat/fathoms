@@ -195,6 +195,16 @@ public abstract class SeaHunter extends Monster {
 		return new Vec3(getX(), getY(0.5), getZ());
 	}
 
+	protected void bite(ServerLevel level, LivingEntity prey) {
+		// Or a bite right after the pressure or the cold hurt would hardly count.
+		CreatureVersioned.makeVulnerable(prey);
+		doHurtTarget(level, prey);
+	}
+
+	protected boolean isFacing(Vec3 at) {
+		return Vec3.directionFromRotation(getXRot(), getYRot()).dot(at.subtract(center()).normalize()) > 0.9;
+	}
+
 	protected static boolean isWater(LevelReader level, Vec3 at) {
 		return level.getFluidState(BlockPos.containing(at)).is(FluidTags.WATER);
 	}
