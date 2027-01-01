@@ -151,3 +151,26 @@ Needs JDK 25. `-Pminecraft=<version>` picks the Minecraft version.
 - The light of lanterns is only on the clients (`LanternLight.java`): the server and saved worlds never have it, so mobs don't
   notice it and it can't stay behind.
 - The depths are in `Depths.java` and `scripts/generate.py`, and have to match. Changing the height of the world harms saved worlds.
+- `./gradlew build releaseJars` stages the release jars in `build/release/<MC version>`, and `.github/neoforge_test.sh` checks the mod on a
+  NeoForge server.
+
+### Minecraft versions
+Each major Minecraft version has a file in `versions/` with the versions of Minecraft, Fabric Loader, Fabric API and
+NeoForge to build with. Its jars are built for the first release of that version and also run on its patches.
+Add `-Pnewest_patch` to any run command to use the newest patch instead; CI tests both. When a new patch comes out,
+update `minecraft_patches` and the `newest_*` versions in the file. Only if a patch breaks the mod does it need jars of its own.
+
+To support another major version, add a file to `versions/`, and the version to the test matrix in
+`.github/workflows/release.yml`.
+
+## Releasing
+1. Set `mod_version` in `gradle.properties` and add the version to `CHANGELOG.md`.
+2. In the same pull request, add or change `release.json`, with a changelog in plain text:
+
+   ```json
+   {"version":"1.2.3","channel":"stable","changelog":"Fixes a crash when reopening a world."}
+   ```
+
+Once that is on `main` and the tests pass, CI publishes the jars as a release of this repository. The
+[download site](https://mcmods.scryhat.com/) picks it up within about six hours. A published version is never replaced: use a new
+version for fixes. More about it: [scryhat-mc-mods](https://github.com/ScryHat/scryhat-mc-mods#publishing-a-mod-release).
