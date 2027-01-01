@@ -56,6 +56,7 @@ On a dedicated server, a changed `swim_speed` doesn't reach the players, and wit
 | Whale Shark | Twilight, rare | Huge, and never attacks. |
 | Snatcher | Deep and Trench | A squid that creeps up, grabs you, and bites while it drags you down. Hurt it enough and it lets go. |
 | Anglerfish | Deep and Trench | Waits behind a light that looks like a far campfire, and snaps at who comes close. It doesn't chase. |
+| Giant Eel | Trench | About 10 blocks long. Looks out of a rock wall, darts out to bite, and goes back into the rock. |
 
 Sharks smell wounded players from twice as far, and circle them for half as long.
 
@@ -64,9 +65,10 @@ Operators can change the numbers while playing, for the creatures that are alrea
 - `/fathoms creature tiger_shark damage 10` changes one. `reset` in place of the number brings back what is usual.
 - `/fathoms creature tiger_shark reset` brings back all of them.
 
-Health and damage are in half hearts, speeds in blocks per second, ranges in blocks, times in seconds, and spawning is from 0 (none)
-to 100. The Anglerfish has `snap` (how close you get before it bites), and the Snatcher has `grip` (how long it holds on), `release` (how much damage makes it let go) and `drag` (how fast it
-pulls you down). They are kept in `config/scryhatfathoms-creatures.json`.
+Health and damage are in half hearts, speeds in blocks per second, ranges in blocks, times in seconds, and spawning is from 0
+(none) to 100. The Anglerfish has `snap` (how close you get before it bites), the Giant Eel has `reach` (how far it comes out of
+its wall), and the Snatcher has `grip` (how long it holds on), `release` (how much damage makes it let go) and `drag` (how fast
+it pulls you down). They are kept in `config/scryhatfathoms-creatures.json`.
 
 ## Diving
 - **Pressure** hurts after 5 seconds in water deeper than you can go: 140 blocks, or

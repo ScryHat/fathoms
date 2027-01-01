@@ -38,6 +38,11 @@
 							"type": "scryhatfathoms:great_white_shark",
 							"weight": 2,
 							"count": 1
+						},
+						{
+							"type": "scryhatfathoms:giant_eel",
+							"weight": 30,
+							"count": 1
 						}
 					],
 					"underground_water_creature": [

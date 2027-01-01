@@ -2,6 +2,7 @@ package com.scryhat.fathoms.creature.client;
 
 import com.scryhat.fathoms.Fathoms;
 import com.scryhat.fathoms.creature.SeaHunter;
+import com.scryhat.fathoms.creature.Trail;
 import java.util.Map;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
@@ -11,6 +12,7 @@ import net.minecraft.client.renderer.entity.layers.EyesLayer;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.Mth;
 
 public final class HunterRenderer extends MobRenderer<SeaHunter, HunterState, EntityModel<HunterState>> {
 	private final Identifier texture;
@@ -31,7 +33,8 @@ public final class HunterRenderer extends MobRenderer<SeaHunter, HunterState, En
 
 	/** By the name of the creature. */
 	public static Map<String, EntityRendererProvider<SeaHunter>> all() {
-		return Map.of("anglerfish", context -> new HunterRenderer(context, "anglerfish", new AnglerfishModel(), 0.5F, true),
+		return Map.of("giant_eel", context -> new HunterRenderer(context, "giant_eel", new GiantEelModel(), 0.5F, true),
+				"anglerfish", context -> new HunterRenderer(context, "anglerfish", new AnglerfishModel(), 0.5F, true),
 				"reef_shark", context -> shark(context, "reef_shark", ReefSharkShape.create(), 0.4F),
 				"tiger_shark", context -> shark(context, "tiger_shark", TigerSharkShape.create(), 0.8F),
 				"great_white_shark", context -> shark(context, "great_white_shark", GreatWhiteSharkShape.create(), 1.5F),
@@ -48,6 +51,12 @@ public final class HunterRenderer extends MobRenderer<SeaHunter, HunterState, En
 		return texture;
 	}
 
+	/** The body of a long one can be in sight when its head isn't. */
+	@Override
+	protected boolean affectedByCulling(SeaHunter entity) {
+		return entity.trail() == null;
+	}
+
 	@Override
 	public HunterState createRenderState() {
 		return new HunterState();
@@ -59,5 +68,22 @@ public final class HunterRenderer extends MobRenderer<SeaHunter, HunterState, En
 		state.stroke = entity.stroke(partialTick);
 		state.strike = entity.strike(partialTick);
 		state.hold = entity.hold(partialTick);
+		Trail trail = entity.trail();
+		if (trail != null) {
+			if (state.bendYaw.length != trail.parts()) {
+				state.bendYaw = new float[trail.parts()];
+				state.bendPitch = new float[trail.parts()];
+			}
+			float yaw = state.bodyRot;
+			float pitch = state.xRot;
+			for (int i = 0; i < trail.parts(); i++) {
+				float nextYaw = trail.yaw(i, partialTick);
+				float nextPitch = trail.pitch(i, partialTick);
+				state.bendYaw[i] = Mth.wrapDegrees(nextYaw - yaw) * Mth.DEG_TO_RAD;
+				state.bendPitch[i] = (nextPitch - pitch) * Mth.DEG_TO_RAD;
+				yaw = nextYaw;
+				pitch = nextPitch;
+			}
+		}
 	}
 }

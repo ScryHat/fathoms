@@ -19,7 +19,8 @@ public final class Creatures {
 	/** It spawns where fewer than group of its kind are within this many blocks around. */
 	public record Creature<T extends SeaHunter>(String name, EntityType<T> type, Setting spawning, int group, double around) {
 		public SpawnPlacements.SpawnPredicate<T> spawnRule() {
-			return (type, level, reason, pos, random) -> SeaHunter.canSpawn(type, level, pos, group, around, spawning.get(), random.nextDouble());
+			return (type, level, reason, pos, random) -> SeaHunter.canSpawn(type, level, pos, group, around, spawning.get(), random.nextDouble())
+					&& (type != giantEel || GiantEel.canLive(level, pos));
 		}
 	}
 
@@ -30,6 +31,7 @@ public final class Creatures {
 	public static EntityType<WhaleShark> whaleShark;
 	public static EntityType<Snatcher> snatcher;
 	public static EntityType<Anglerfish> anglerfish;
+	public static EntityType<GiantEel> giantEel;
 	private static final List<Item> EGGS = new ArrayList<>();
 
 	private Creatures() {
@@ -48,6 +50,8 @@ public final class Creatures {
 				EntityType.Builder.of(Snatcher::new, MobCategory.MONSTER).sized(1.3F, 1.1F).eyeHeight(0.6F).notInPeaceful());
 		anglerfish = register(registry, "anglerfish", Setting.ANGLERFISH_SPAWNING, 2, 48,
 				EntityType.Builder.of(Anglerfish::new, MobCategory.MONSTER).sized(0.9F, 0.9F).eyeHeight(0.55F).notInPeaceful());
+		giantEel = register(registry, "giant_eel", Setting.GIANT_EEL_SPAWNING, 1, 48,
+				EntityType.Builder.of(GiantEel::new, MobCategory.MONSTER).sized(1.1F, 1.1F).eyeHeight(0.7F).notInPeaceful());
 	}
 
 	private static <T extends SeaHunter> EntityType<T> register(BiConsumer<Identifier, EntityType<?>> registry, String name, Setting spawning,

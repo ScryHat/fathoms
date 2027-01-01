@@ -35,9 +35,13 @@ public class CreatureLookTest implements FabricClientGameTest {
 			context.runOnClient(client -> client.options.gamma().set(1.0));
 			server.runOnServer(s -> Setting.ALL.forEach(setting -> setting.set(setting.name.equals("spawning") ? 0 : setting.usual)));
 			if (spawns) {
-				for (int depth : new int[] {60, 190, 330}) {
+				for (int depth : new int[] {190, 330, 700}) {
 					spawning(context, server, depth);
 				}
+				return;
+			}
+			if ("giant_eel".equals(System.getenv("FATHOMS_CREATURE"))) {
+				eel(context, server);
 				return;
 			}
 			if ("anglerfish".equals(System.getenv("FATHOMS_CREATURE"))) {
@@ -56,6 +60,31 @@ public class CreatureLookTest implements FabricClientGameTest {
 			pictures(context, server, Creatures.whaleShark, "whale-shark", 190, 2.3);
 			pictures(context, server, Creatures.snatcher, "snatcher", 330, 1);
 		}
+	}
+
+	/** It swims around a bend, to see its whole body. */
+	private static void eel(ClientGameTestContext context, TestServerContext server) {
+		Vec3 at = openWater(server, 190);
+		move(context, server, at.add(5, 3, 5));
+		server.runCommand("effect give @a minecraft:night_vision infinite 0 true");
+		pose(server, Creatures.giantEel, at.add(5, 0, 0), 0, SeaHunter.CALM);
+		for (int i = 0; i < 70; i++) {
+			// Three quarters of a circle, and then straight on.
+			double angle = Math.min(i, 40) * 0.07;
+			double on = Math.max(0, i - 40) * 0.2;
+			float yaw = (float) Math.toDegrees(angle);
+			Vec3 to = at.add(3 * Math.cos(angle) - on * Math.sin(angle), i * 0.02, 3 * Math.sin(angle) + on * Math.cos(angle));
+			int mood = i < 60 ? SeaHunter.CALM : SeaHunter.STRIKING;
+			server.runOnServer(s -> {
+				SeaHunter eel = s.getLevel(Fathoms.OCEAN).getEntities(Creatures.giantEel, hunter -> true).getFirst();
+				eel.setPos(to);
+				eel.face(yaw, 0);
+				eel.setMood(mood);
+			});
+			context.waitTick();
+		}
+		picture(context, server, "giant-eel-whole", at.add(-4, 6, 6), at.add(-1.5, 0.8, 0.5));
+		picture(context, server, "giant-eel-whole-2", at.add(-9, 3, -4), at.add(-2, 0.8, 0.5));
 	}
 
 	/** How many come by themselves in a minute. */
@@ -136,6 +165,27 @@ public class CreatureLookTest implements FabricClientGameTest {
 		hunter.face(yaw, 0);
 		hunter.setMood(mood);
 		level.addFreshEntity(hunter);
+	}
+
+	/** Water right beside a steep wall. */
+	static Vec3 besideWall(TestServerContext server, int depth) {
+		return server.computeOnServer(s -> {
+			ServerLevel level = s.getLevel(Fathoms.OCEAN);
+			int y = level.getSeaLevel() - depth;
+			for (int i = 0; i < 40000; i++) {
+				int x = i % 200 * 12 - 1200;
+				int z = i / 200 * 12 - 1200;
+				if (floor(level, x, z) < y - 8 && floor(level, x + 9, z) > y + 6 && floor(level, x + 16, z) > y + 8 && floor(level, x + 24, z) > y + 8
+						&& floor(level, x - 10, z) < y - 8) {
+					return Vec3.atCenterOf(new BlockPos(x, y, z));
+				}
+			}
+			throw new AssertionError("No wall " + depth + " deep");
+		});
+	}
+
+	private static int floor(ServerLevel level, int x, int z) {
+		return level.getChunkSource().getGenerator().getFirstFreeHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, level, level.getChunkSource().randomState());
 	}
 
 	/** With nothing around. */

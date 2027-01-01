@@ -88,6 +88,12 @@
 				"weight": 2,
 				"minCount": 1,
 				"maxCount": 1
+			},
+			{
+				"type": "scryhatfathoms:giant_eel",
+				"weight": 30,
+				"minCount": 1,
+				"maxCount": 1
 			}
 		],
 		"underground_water_creature": [

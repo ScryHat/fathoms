@@ -521,6 +521,82 @@ def paint_angler(name, face, pixel, local, at):
     return color
 
 
+# ---------------------------------------------------------------- giant eel
+
+# Width, height and the height of the ridge along its back, from the neck to the tail. Each part is 16 long.
+EEL_BODY = [(11, 13, 4), (12, 14, 5), (12, 14, 5), (11, 13, 5), (10, 12, 5), (8, 11, 4), (6, 9, 4), (4, 7, 3)]
+
+
+def eel():
+    """Its root is the head, and every part of the body hangs on the one before."""
+    part = Bone("tail", (0, 0, 16), (0, 0, 0), [Box("eel_tail", 0, -6, -1, 0, 11, 15)])
+    for index in range(len(EEL_BODY) - 1, -1, -1):
+        w, h, ridge = EEL_BODY[index]
+        # They overlap a little, so that no gap opens in a bend.
+        part = Bone(f"part{index}", (0, 0, 16 if index else 4), (0, 0, 0), [
+            Box(f"eel_part{index}", -w / 2, 1 - h / 2, -1, w, h, 17), Box(f"eel_ridge{index}", 0, 1 - h / 2 - ridge, -1, 0, ridge, 17)], [part])
+    return Bone("body", (0, 14, 0), (0, 0, 0), [Box("eel_skull", -6, -6, -6, 12, 12, 11)], [
+        Bone("snout", (0, -4, -5), (0.12, 0, 0), [Box("eel_snout", -4, 0, -13, 8, 5, 14), Box("upper_teeth", -3.5, 5, -12.5, 7, 3, 11)]),
+        Bone("jaw", (0, 0.92, -4), (0.12, 0, 0), [Box("eel_jaw", -4.5, 0, -13, 9, 4, 14), Box("lower_teeth", -3.5, -3, -12.5, 7, 3, 11)]),
+        # A moray has a second pair of jaws in its throat, which shoots forward.
+        Bone("throat", (0, 1, 5), (0, 0, 0), [Box("eel_throat", -2, -2, -10, 4, 4, 10), Box("eel_throat_teeth", -2, -2, -12, 4, 4, 2)]),
+        part])
+
+
+EEL_COLORS = [(16, 18, 20), (28, 32, 28), (44, 48, 34), (66, 68, 40), (94, 90, 48), (128, 116, 62), (164, 150, 92), (60, 12, 22), (104, 30, 36),
+              (150, 62, 60), (226, 220, 196), (190, 180, 150), (188, 224, 214)]
+
+
+def paint_eel(name, face, pixel, local, at):
+    i, j, w, h = pixel
+    x, y, z = at
+    if "teeth" in name:
+        if face in ("top", "bottom", "back"):
+            return None
+        row = j if name == "upper_teeth" else h - 1 - j
+        if name == "eel_throat_teeth":
+            # These point forward, so they are at the upper and lower edge.
+            return None if face == "front" or j not in (0, h - 1) else (226, 220, 196)
+        if (i + (face == "front")) % 3 == 1 or (i + (face == "front")) % 3 == 2 and row > 0:
+            return None
+        return (190, 180, 150) if row == 0 else (226, 220, 196)
+    if name == "eel_throat":
+        return (150, 62, 60) if (h if face in ("top", "bottom") else 0) and j % 3 == 0 or i % 3 == 0 else (104, 30, 36)
+    if name == "eel_jaw" and face == "top" or name == "eel_snout" and face == "bottom":
+        return (66, 68, 40) if i in (0, w - 1) else (150, 62, 60) if noise(at, 2.5, 4) > 0.55 else (104, 30, 36)
+    if name == "eel_skull" and face == "front" and 2 < j < h - 2 and abs(x) < 3:
+        return (60, 12, 22)
+    if name == "eel_snout" and face in ("left", "right"):
+        ahead = w - 1 - i if face == "right" else i
+        if ahead in (8, 9) and j in (1, 2):
+            return ((188, 224, 214), (120, 168, 160)) if ahead == 8 else ((16, 18, 20), None)
+        if 7 <= ahead <= 10 and j <= 3:
+            return (28, 32, 28)
+    # Pale blotches with dark between them, smaller on the head.
+    small = name in ("eel_skull", "eel_snout", "eel_jaw")
+    blotch = noise((x * 1.2, y * 1.2, z), 2.6 if small else 4.5, 3) + 0.06 * (face == "top") - 0.01 * max(0, y - 14)
+    if "ridge" in name or name == "eel_tail":
+        if face not in ("left", "right"):
+            return None
+        up = -local[1] + (7 - h if "ridge" in name else 0)
+        if "ridge" in name:
+            # A wavy edge.
+            if j < 1 and math.sin(z * 0.8) > -0.2:
+                return None
+            return (94, 90, 48) if j == 0 or blotch > 0.62 else (44, 48, 34) if int(z) % 3 else (28, 32, 28)
+        # The tail ends in a point.
+        if abs(j - h / 2 + 0.5) > h / 2 * (1 - (local[2] / 15) ** 2):
+            return None
+        return (94, 90, 48) if blotch > 0.6 else (44, 48, 34) if int(z) % 3 else (28, 32, 28)
+    if blotch > 0.68:
+        return (128, 116, 62)
+    if blotch > 0.56:
+        return (94, 90, 48)
+    if blotch > 0.42:
+        return (66, 68, 40)
+    return (44, 48, 34) if blotch > 0.3 else (28, 32, 28)
+
+
 # ---------------------------------------------------------------- output
 
 def java(name, root, width, height, what):
@@ -633,21 +709,24 @@ CREATURES = {
     "whale_shark": ("WhaleShark", WHALE.shape, WHALE.paint, WHALE.colors, 256, 256, "whale shark"),
     "snatcher": ("Snatcher", snatcher, paint_snatcher, SNATCHER_COLORS, 128, 128, "Snatcher, a squid that hunts"),
     "anglerfish": ("Anglerfish", anglerfish, paint_angler, ANGLER_COLORS, 128, 64, "anglerfish"),
+    "giant_eel": ("GiantEel", eel, paint_eel, EEL_COLORS, 256, 128, "giant eel"),
 }
 EGGS = {"reef_shark": ((128, 119, 104), (78, 72, 72), (222, 216, 192), (236, 232, 214)),
         "tiger_shark": ((62, 76, 87), (24, 31, 39), (190, 194, 184), (200, 204, 190)),
         "great_white_shark": ((101, 112, 118), (42, 50, 62), (226, 226, 214), (190, 193, 184)),
         "whale_shark": ((48, 69, 94), (20, 32, 52), (168, 182, 180), (206, 214, 204)),
         "snatcher": ((112, 26, 38), (40, 6, 18), (164, 72, 72), (255, 196, 62)),
-        "anglerfish": ((60, 43, 46), (20, 14, 21), (112, 84, 74), (255, 184, 76))}
+        "anglerfish": ((60, 43, 46), (20, 14, 21), (112, 84, 74), (255, 184, 76)),
+        "giant_eel": ((66, 68, 40), (28, 32, 28), (128, 116, 62), (188, 224, 214))}
 POSES = {
     **{name: {"jaw": (0.7, 0, 0), "snout": (-0.28, 0, 0), "tail": (0, 0.2, 0), "tail_end": (0, 0.25, 0), "fluke": (0, 0.2, 0)}
        for name in ("reef_shark", "tiger_shark", "great_white_shark", "whale_shark")},
     "snatcher": {f"arm{i}": (-0.55, 0, 0) for i in range(ARMS)},
+    "giant_eel": {"jaw": (0.6, 0, 0), "snout": (-0.35, 0, 0), **{f"part{i}": (0, 0.3, 0) for i in range(8)}},
     "anglerfish": {"jaw": (0.65, 0, 0), "snout": (-0.35, 0, 0), "tail": (0, 0.25, 0)},
 }
 
-ZOOM = {"anglerfish": 16, "reef_shark": 18, "great_white_shark": 4.5, "whale_shark": 4}
+ZOOM = {"giant_eel": 5.5, "anglerfish": 16, "reef_shark": 18, "great_white_shark": 4.5, "whale_shark": 4}
 
 if __name__ == "__main__":
     for key, (name, shape, painter, palette, width, height, what) in CREATURES.items():

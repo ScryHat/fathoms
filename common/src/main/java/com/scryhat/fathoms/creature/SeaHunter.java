@@ -50,6 +50,8 @@ public abstract class SeaHunter extends Monster {
 	private float oldStrike;
 	private float hold;
 	private float oldHold;
+	/** Only for the long ones. */
+	private final Trail trail = createTrail();
 
 	protected SeaHunter(EntityType<? extends SeaHunter> type, Level level) {
 		super(type, level);
@@ -62,6 +64,19 @@ public abstract class SeaHunter extends Monster {
 	@Override
 	protected int getBaseExperienceReward(ServerLevel level) {
 		return fights() && startsFights() ? 10 : 2;
+	}
+
+	protected Trail createTrail() {
+		return null;
+	}
+
+	/** Which way a long one lies when it comes into sight. */
+	protected float restingYaw() {
+		return getYRot();
+	}
+
+	public Trail trail() {
+		return trail;
 	}
 
 	protected abstract Setting health();
@@ -116,11 +131,14 @@ public abstract class SeaHunter extends Monster {
 			setHealth((float) (left * getMaxHealth()));
 		}
 		moodTicks++;
-		if (!isInWater()) {
+		if (!isInWater() && !isInRock()) {
 			flop(level);
 			return;
 		}
 		ticksInAir = 0;
+		if (isBusy(level)) {
+			return;
+		}
 		LivingEntity prey = findPrey(level);
 		if (prey == null) {
 			if (mood() != CALM) {
@@ -179,7 +197,17 @@ public abstract class SeaHunter extends Monster {
 		return entity.isInWater() && canAttack(entity) && distanceTo(entity) <= range && (unseen || hasLineOfSight(entity));
 	}
 
-	private void wander() {
+	/** Whether it is moving through rock. */
+	protected boolean isInRock() {
+		return false;
+	}
+
+	/** Whether it has something else to do, and does it. */
+	protected boolean isBusy(ServerLevel level) {
+		return false;
+	}
+
+	protected void wander() {
 		if (wanderTo == null || moodTicks % 200 == 0 || center().distanceToSqr(wanderTo) < 9 + getBbWidth() * 4) {
 			Vec3 to = center().add((random.nextDouble() - 0.5) * 40, (random.nextDouble() - 0.5) * 10, (random.nextDouble() - 0.5) * 40);
 			wanderTo = isWater(level(), to) ? to : null;
@@ -281,7 +309,7 @@ public abstract class SeaHunter extends Monster {
 			// The usual look control has just leveled it out, as it does every tick.
 			setXRot(steep);
 		}
-		if (isInWater()) {
+		if (isInWater() || isInRock()) {
 			move(MoverType.SELF, getDeltaMovement());
 			if (isNoAi() || isDeadOrDying()) {
 				setDeltaMovement(getDeltaMovement().scale(0.9));
@@ -351,6 +379,9 @@ public abstract class SeaHunter extends Monster {
 			double moved = Math.sqrt(Mth.square(getX() - xo) + Mth.square(getY() - yo) + Mth.square(getZ() - zo));
 			// Big ones swim with slow strokes.
 			stroke += (float) ((0.08 + Math.min(moved, 0.6) * 1.1) * Math.min(1.5, 1.5 / getBbWidth()));
+			if (trail != null) {
+				trail.tick(tickCount < 6, moved, getYRot(), getXRot(), restingYaw());
+			}
 			strike = Mth.approach(strike, mood() == STRIKING ? 1 : 0, 0.15F);
 			hold = Mth.approach(hold, mood() == HOLDING ? 1 : 0, 0.25F);
 		}

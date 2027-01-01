@@ -1,5 +1,6 @@
 package com.scryhat.fathoms.creature;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.scryhat.fathoms.Fathoms;
 import com.scryhat.fathoms.Setting;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
@@ -49,9 +50,12 @@ public class CreatureHuntTest implements FabricClientGameTest {
 				shark(context, server, Creatures.tigerShark, 2);
 				command(context, server);
 				shark(context, server, Creatures.greatWhiteShark, 1);
+			} else if ("giant_eel".equals(System.getenv("FATHOMS_CREATURE"))) {
+				eel(context, server);
 			} else if ("anglerfish".equals(System.getenv("FATHOMS_CREATURE"))) {
 				anglerfish(context, server);
 			} else {
+				eel(context, server);
 				anglerfish(context, server);
 				gentle(context, server);
 				snatcher(context, server);
@@ -116,6 +120,63 @@ public class CreatureHuntTest implements FabricClientGameTest {
 		}
 		check(circling > 30, "The shark circles only for " + circling);
 		check(bites >= enough, "The shark bites only " + bites + " times");
+	}
+
+	private static void eel(ClientGameTestContext context, TestServerContext server) {
+		Vec3 at = CreatureLookTest.besideWall(server, 640);
+		server.runCommand("execute in " + Fathoms.OCEAN.identifier() + " run tp @a " + at.x + " " + at.y + " " + at.z);
+		server.runCommand("gamemode creative @a");
+		context.runOnClient(client -> client.player.getAbilities().flying = true);
+		context.waitTicks(80);
+		server.runOnServer(s -> {
+			// Or the pressure would hide the bites.
+			Setting.KELP_DEPTH.set(1100);
+			ServerLevel level = s.getLevel(Fathoms.OCEAN);
+			level.getEntities(EntityTypeTest.forClass(Mob.class), mob -> true).forEach(Entity::discard);
+			GiantEel eel = Creatures.giantEel.create(level, EntitySpawnReason.COMMAND);
+			eel.setPos(at);
+			eel.setPersistenceRequired();
+			level.addFreshEntity(eel);
+		});
+		context.waitTicks(10);
+		Vec3[] places = server.computeOnServer(s -> {
+			GiantEel eel = s.getLevel(Fathoms.OCEAN).getEntities(Creatures.giantEel, entity -> true).getFirst();
+			check(eel.home() != null, "The eel finds no wall at " + at);
+			Vec3 out = Vec3.atLowerCornerOf(eel.out().getUnitVec3i());
+			return new Vec3[] {eel.home(), eel.home().add(out.scale(7)).add(0, -1, 0), eel.home().add(out.scale(4.5)).add(out.z * 2.5, -0.6, out.x * 2.5)};
+		});
+		server.runCommand("execute in " + Fathoms.OCEAN.identifier() + " run tp @a " + places[2].x + " " + places[2].y + " " + places[2].z);
+		context.waitTicks(20);
+		picture(context, server, Creatures.giantEel, "giant-eel-looks-out");
+		server.runCommand("execute in " + Fathoms.OCEAN.identifier() + " run tp @a " + places[1].x + " " + places[1].y + " " + places[1].z);
+		server.runCommand("gamemode survival @a");
+		server.runCommand("effect give @a minecraft:instant_health 1 10 true");
+		int bites = 0;
+		boolean back = false;
+		float health = look(server, Creatures.giantEel).health;
+		for (int i = 0; i < 110 && bites < 2; i++) {
+			context.waitTicks(3);
+			// The player stays there.
+			server.runOnServer(s -> {
+				ServerPlayer player = s.getPlayerList().getPlayers().getFirst();
+				player.teleportTo(places[1].x, places[1].y, places[1].z);
+			});
+			Look look = look(server, Creatures.giantEel);
+			Vec3 head = server.computeOnServer(s -> s.getLevel(Fathoms.OCEAN).getEntities(Creatures.giantEel, entity -> true).getFirst().position());
+			System.out.printf("Hunt: %d eel mood %d from home %.1f distance %.1f health %.1f%n", i, look.mood, head.distanceTo(places[0]), look.distance,
+					look.health);
+			back |= bites == 1 && head.distanceTo(places[0]) > 9 && look.distance > 14;
+			if (look.health < health - 7) {
+				bites++;
+				System.out.println("Hunt: eel bites, " + health + " to " + look.health);
+			}
+			if (look.mood == SeaHunter.STRIKING || bites == 1 && i % 2 == 0 && !back) {
+				picture(context, server, Creatures.giantEel, "giant-eel-" + i);
+			}
+			health = look.health;
+		}
+		check(bites >= 2, "The eel bites only " + bites + " times");
+		check(back, "The eel doesn't go back into its wall");
 	}
 
 	private static void anglerfish(ClientGameTestContext context, TestServerContext server) {
@@ -225,7 +286,9 @@ public class CreatureHuntTest implements FabricClientGameTest {
 	private static void picture(ClientGameTestContext context, TestServerContext server, EntityType<? extends SeaHunter> type, String name) {
 		Vec3 at = server.computeOnServer(s -> s.getLevel(Fathoms.OCEAN).getEntities(type, entity -> true).getFirst().center());
 		context.runOnClient(client -> client.player.lookAt(EntityAnchorArgument.Anchor.EYES, at));
+		context.getInput().pressKey(InputConstants.KEY_F1);
 		context.waitTick();
 		context.takeScreenshot(TestScreenshotOptions.of(name).withSize(1280, 720));
+		context.getInput().pressKey(InputConstants.KEY_F1);
 	}
 }

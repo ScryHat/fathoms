@@ -70,6 +70,16 @@ public final class Setting {
 	public static final Setting SNATCHER_DRAG = new Setting(SNATCHER, "drag", 2, 0, 10);
 	public static final Setting SNATCHER_SPAWNING = new Setting(SNATCHER, "spawning", 50, 0, 100);
 
+	private static final String GIANT_EEL = "giant_eel";
+	public static final Setting GIANT_EEL_HEALTH = new Setting(GIANT_EEL, "health", 50, 1, 1000);
+	public static final Setting GIANT_EEL_DAMAGE = new Setting(GIANT_EEL, "damage", 10, 0, 100);
+	public static final Setting GIANT_EEL_SPEED = new Setting(GIANT_EEL, "speed", 14, 1, 30);
+	/** How far away it notices players, in blocks. */
+	public static final Setting GIANT_EEL_RANGE = new Setting(GIANT_EEL, "range", 18, 0, 64);
+	/** How far it comes out of its wall, in blocks. */
+	public static final Setting GIANT_EEL_REACH = new Setting(GIANT_EEL, "reach", 12, 0, 64);
+	public static final Setting GIANT_EEL_SPAWNING = new Setting(GIANT_EEL, "spawning", 50, 0, 100);
+
 	private static final String KELP = "kelp";
 	/** How many blocks down a full set holds. */
 	public static final Setting KELP_DEPTH = new Setting(Kind.DIVING, KELP, "depth", 300, 140, 1100);
