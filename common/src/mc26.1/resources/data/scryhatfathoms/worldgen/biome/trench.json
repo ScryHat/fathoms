@@ -70,14 +70,6 @@
 		]
 	],
 	"spawners": {
-		"monster": [
-			{
-				"type": "minecraft:drowned",
-				"weight": 10,
-				"minCount": 2,
-				"maxCount": 4
-			}
-		],
 		"underground_water_creature": [
 			{
 				"type": "minecraft:glow_squid",

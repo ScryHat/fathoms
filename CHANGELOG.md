@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.4.1
+- No more Drowned in this ocean, and no more salmon and squid in the Deep. Glow squid and nautiluses stay.
+
 ## 0.4.0
 - Kelp gear holds to 300 blocks only as a full set. The weakest of the four pieces counts, and without all four it is 140.
 - The mask makes air last twice as long (it was three times), and no longer shows more underwater.

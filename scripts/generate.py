@@ -223,20 +223,16 @@ def biomes():
     }, ["minecraft:warm_ocean_vegetation", "minecraft:seagrass_warm", "minecraft:sea_pickle", mod("coral_garden"),
         mod("vent_shallows")])
     biome("twilight", "#1d4fa0", "#04162e", 72.0, "#16232e", {
-        "monster": [spawn("drowned", 10, 1, 2)],
         "underground_water_creature": [spawn("glow_squid", 10, 2, 4)],
         "water_ambient": [spawn("cod", 10, 3, 6), spawn("salmon", 10, 1, 5)],
         "water_creature": [spawn("squid", 6, 1, 4), spawn("nautilus", 3, 1, 1)],
     }, ["minecraft:seagrass_deep_cold", "minecraft:kelp_cold", mod("kelp_forest"), mod("glow_patch"), mod("glow_patch_rare"), mod("vent_twilight")])
 
     biome("deep", "#12306e", "#020a18", 48.0, "#0c141c", {
-        "monster": [spawn("drowned", 10, 1, 2)],
         "underground_water_creature": [spawn("glow_squid", 20, 2, 4)],
-        "water_ambient": [spawn("salmon", 5, 1, 3)],
-        "water_creature": [spawn("squid", 6, 1, 4), spawn("nautilus", 3, 1, 1)],
+        "water_creature": [spawn("nautilus", 3, 1, 1)],
     }, [mod("vent_twilight")])
     biome("trench", "#0a1a44", "#01040a", 32.0, "#070b10", {
-        "monster": [spawn("drowned", 10, 2, 4)],
         "underground_water_creature": [spawn("glow_squid", 10, 1, 2)],
     }, [])
     write(f"{ID}/worldgen/feature/ceiling.json", {"type": "minecraft:fill_layer", "height": SEA_LEVEL - MIN_Y,

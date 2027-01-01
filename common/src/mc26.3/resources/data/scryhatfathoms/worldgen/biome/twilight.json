@@ -23,17 +23,6 @@
 			"argument": {
 				"spawn_costs": {},
 				"spawns_by_category": {
-					"monster": [
-						{
-							"type": "minecraft:drowned",
-							"weight": 10,
-							"count": {
-								"type": "minecraft:uniform",
-								"min_inclusive": 1,
-								"max_inclusive": 2
-							}
-						}
-					],
 					"underground_water_creature": [
 						{
 							"type": "minecraft:glow_squid",
