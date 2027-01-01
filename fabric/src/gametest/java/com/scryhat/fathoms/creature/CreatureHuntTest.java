@@ -9,12 +9,14 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.entity.EntityTypeTest;
 import net.minecraft.world.phys.Vec3;
 
@@ -54,6 +56,8 @@ public class CreatureHuntTest implements FabricClientGameTest {
 				eel(context, server);
 			} else if ("anglerfish".equals(System.getenv("FATHOMS_CREATURE"))) {
 				anglerfish(context, server);
+			} else if ("leviathan".equals(System.getenv("FATHOMS_CREATURE"))) {
+				leviathan(context, server);
 			} else if ("snatcher".equals(System.getenv("FATHOMS_CREATURE"))) {
 				snatcher(context, server);
 			} else {
@@ -61,7 +65,11 @@ public class CreatureHuntTest implements FabricClientGameTest {
 				anglerfish(context, server);
 				gentle(context, server);
 				snatcher(context, server);
+				leviathan(context, server);
 			}
+			// The game's own math crashes on these.
+			check(SeaHunter.turn(-0F, 0, 5) == 0 && SeaHunter.turn(0, -0F, 5) == 0 && SeaHunter.approach(-0F, 0, 5) == 0
+					&& SeaHunter.approach(0, -0F, 5) == 0, "It can't turn from 0 to 0");
 			System.out.println("Hunt: all good");
 		}
 	}
@@ -258,6 +266,60 @@ public class CreatureHuntTest implements FabricClientGameTest {
 		log(-2, fled);
 		picture(context, server, Creatures.snatcher, "snatcher-flees");
 		check(fled.distance > 6, "It doesn't swim away: " + fled);
+	}
+
+	/** It shows its lights before it charges, and can't get at somebody in a small room. */
+	private static void leviathan(ClientGameTestContext context, TestServerContext server) {
+		server.runOnServer(s -> Setting.LEVIATHAN_HEALTH.set(200));
+		start(context, server, Creatures.leviathan, new Vec3(18, 2, 15), 260);
+		server.runCommand("effect give @a minecraft:instant_health 1 10 true");
+		int warning = 0;
+		int bites = 0;
+		float health = 200;
+		Vec3 spot = server.computeOnServer(s -> s.getPlayerList().getPlayers().getFirst().position());
+		for (int i = 0; i < 250 && bites < 2; i++) {
+			context.waitTicks(2);
+			Look look = look(server, Creatures.leviathan);
+			log(i, look);
+			warning += look.mood == SeaHunter.NOTICING ? 2 : 0;
+			check(look.mood != SeaHunter.STRIKING || server.computeOnServer(s ->
+					s.getLevel(Fathoms.OCEAN).getEntities(Creatures.leviathan, entity -> true).getFirst().isLit()), "It charges without its lights");
+			if (look.mood == SeaHunter.NOTICING && warning % 30 == 10 || look.mood == SeaHunter.STRIKING && bites == 0) {
+				picture(context, server, Creatures.leviathan, "leviathan-" + i);
+			}
+			if (i > 0 && look.health < health - 10) {
+				bites++;
+				System.out.println("Hunt: leviathan bites, " + health + " to " + look.health);
+				server.runOnServer(s -> s.getPlayerList().getPlayers().getFirst().teleportTo(spot.x, spot.y, spot.z));
+			}
+			health = look.health;
+		}
+		check(warning >= 50, "The leviathan doesn't warn: " + warning);
+		check(bites >= 2, "The leviathan bites only " + bites + " times");
+		// A room with a door.
+		server.runOnServer(s -> {
+			ServerLevel level = s.getLevel(Fathoms.OCEAN);
+			BlockPos at = BlockPos.containing(spot);
+			BlockPos.betweenClosed(at.offset(-4, -1, -4), at.offset(4, 4, 4)).forEach(pos -> {
+				BlockPos in = pos.subtract(at);
+				boolean wall = Math.abs(in.getX()) == 4 || Math.abs(in.getZ()) == 4 || in.getY() == -1 || in.getY() == 4;
+				boolean door = in.getX() == 4 && in.getZ() == 0 && (in.getY() == 0 || in.getY() == 1);
+				level.setBlockAndUpdate(pos, (wall && !door ? Blocks.PRISMARINE : Blocks.WATER).defaultBlockState());
+			});
+			s.getPlayerList().getPlayers().getFirst().teleportTo(at.getX() - 2, at.getY(), at.getZ() - 2);
+		});
+		context.waitTicks(20);
+		health = look(server, Creatures.leviathan).health;
+		boolean gone = false;
+		for (int i = 0; i < 70 && !gone; i++) {
+			context.waitTicks(10);
+			Look look = look(server, Creatures.leviathan);
+			log(1000 + i, look);
+			check(look.health > health - 8, "The leviathan bites into a room");
+			health = look.health;
+			gone = look.mood == SeaHunter.CALM;
+		}
+		check(gone, "The leviathan doesn't give up");
 	}
 
 	private static void start(ClientGameTestContext context, TestServerContext server, EntityType<? extends SeaHunter> type, Vec3 from, int depth) {

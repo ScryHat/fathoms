@@ -75,8 +75,8 @@ public class Snatcher extends SeaHunter {
 			boolean first = tickCount < 3;
 			oldArmsYaw = first ? yaw : armsYaw;
 			oldArmsPitch = first ? pitch : armsPitch;
-			armsYaw = Mth.approachDegrees(oldArmsYaw, yaw, 20);
-			armsPitch = Mth.approachDegrees(oldArmsPitch, pitch, 12);
+			armsYaw = turn(oldArmsYaw, yaw, 20);
+			armsPitch = turn(oldArmsPitch, pitch, 12);
 		}
 	}
 

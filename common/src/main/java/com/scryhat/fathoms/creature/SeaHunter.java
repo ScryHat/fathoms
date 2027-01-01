@@ -32,6 +32,8 @@ public abstract class SeaHunter extends Monster {
 	public static final int HOLDING = 3;
 	/** It has turned to its prey and is about to strike. */
 	public static final int AIMING = 4;
+	/** It has just noticed somebody, and shows it. */
+	public static final int NOTICING = 5;
 
 	/** How many ticks it is in this mood. */
 	protected int moodTicks;
@@ -161,7 +163,7 @@ public abstract class SeaHunter extends Monster {
 			boolean reachable = prey.isInWater();
 			ticksWithoutPrey = reachable ? 0 : ticksWithoutPrey + 1;
 			// It waits a while for somebody who got into an air pocket.
-			if (!prey.isAlive() || prey.level() != level || !canAttack(prey) || ticksWithoutPrey > 300 || distanceTo(prey) > range().get() * 2.5) {
+			if (!prey.isAlive() || prey.level() != level || !canAttack(prey) || ticksWithoutPrey > 300 || distanceTo(prey) > rangeFor(prey) * 2.5) {
 				prey = null;
 				setTarget(null);
 			}
@@ -175,7 +177,7 @@ public abstract class SeaHunter extends Monster {
 				for (Player player : level.players()) {
 					double distance = distanceToSqr(player);
 					boolean wounded = player.getHealth() <= player.getMaxHealth() / 2;
-					if (distance < closest && canHunt(player, range().get() * (wounded && smellsBlood() ? 2 : 1), wounded && smellsBlood())) {
+					if (distance < closest && canHunt(player, rangeFor(player) * (wounded && smellsBlood() ? 2 : 1), wounded && smellsBlood())) {
 						prey = player;
 						closest = distance;
 					}
@@ -188,6 +190,11 @@ public abstract class SeaHunter extends Monster {
 			}
 		}
 		return prey;
+	}
+
+	/** From how far away it notices somebody. */
+	protected double rangeFor(LivingEntity prey) {
+		return range().get();
 	}
 
 	/** Whether it finds wounded players from further away, and without seeing them. */
@@ -253,7 +260,7 @@ public abstract class SeaHunter extends Monster {
 		float yaw = way.horizontalDistance() < 0.1 ? getYRot() : (float) (Mth.atan2(way.z, way.x) * Mth.RAD_TO_DEG) - 90;
 		float pitch = (float) -(Mth.atan2(way.y, way.horizontalDistance()) * Mth.RAD_TO_DEG);
 		float off = Math.abs(Mth.wrapDegrees(yaw - getYRot()));
-		face(Mth.approachDegrees(getYRot(), yaw, turn), Mth.approachDegrees(getXRot(), pitch, turn * 0.7F));
+		face(turn(getYRot(), yaw, turn), turn(getXRot(), pitch, turn * 0.7F));
 		// Slower in a tight turn, or it would circle around its goal forever.
 		double pace = speed * (off > 60 ? 0.5 : 1);
 		setDeltaMovement(getDeltaMovement().scale(0.85).add(Vec3.directionFromRotation(getXRot(), getYRot()).scale(pace * 0.15)));
@@ -295,6 +302,15 @@ public abstract class SeaHunter extends Monster {
 				return reach;
 			}
 		}
+	}
+
+	/** The game's own ones crash on the way from -0 to 0, so these have no -0. */
+	public static float approach(float from, float to, float step) {
+		return Mth.approach(from + 0F, to + 0F, step);
+	}
+
+	public static float turn(float from, float to, float step) {
+		return Mth.approachDegrees(from + 0F, to + 0F, step);
 	}
 
 	protected void face(float yaw, float pitch) {
@@ -384,8 +400,8 @@ public abstract class SeaHunter extends Monster {
 			if (trail != null) {
 				trail.tick(tickCount < 6, moved, getYRot(), getXRot(), restingYaw());
 			}
-			strike = Mth.approach(strike, mood() == STRIKING ? 1 : 0, 0.15F);
-			hold = Mth.approach(hold, mood() == HOLDING ? 1 : 0, 0.25F);
+			strike = approach(strike, mood() == STRIKING ? 1 : 0, 0.15F);
+			hold = approach(hold, mood() == HOLDING ? 1 : 0, 0.25F);
 		}
 	}
 
