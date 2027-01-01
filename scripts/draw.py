@@ -119,6 +119,48 @@ def equipment():
     save(legs, "entity/equipment/humanoid_leggings/kelp")
 
 
+def better_sets():
+    """Sharkskin, Deepglow and Abyssal. What stands out from the body is in scripts/gear.py."""
+    sets = {
+        "sharkskin": [(34, 42, 52), (54, 66, 78), (78, 92, 106), (106, 122, 136), (206, 214, 214)],
+        "deepglow": [(8, 10, 20), (16, 20, 36), (26, 32, 56), (40, 50, 82), (62, 76, 112)],
+        "abyssal": [(6, 6, 10), (16, 15, 22), (28, 26, 38), (44, 41, 58), (68, 64, 84)]}
+    for name, colors in sets.items():
+        rng = random.Random(name)
+
+        def skin(x, y, tone):
+            if name == "abyssal":
+                row, shift = y % 3, (x + y // 3 * 2) % 4
+                return colors[3 if row == 0 and shift in (1, 2) else 1 if row == 2 or shift == 0 else 2]
+            return colors[max(1, min(3, round(tone + rng.uniform(-0.45, 0.45))))]
+
+        def part(image, x, y, w, h, tone):
+            for px in range(x, x + w):
+                for py in range(y, y + h):
+                    image.putpixel((px, py), (*skin(px, py, tone - (py - y) / h), 255))
+
+        def dots(image, color, *spots):
+            for spot in spots:
+                image.putpixel(spot, (*colors[color], 255))
+
+        body, legs = Image.new("RGBA", (64, 32)), Image.new("RGBA", (64, 32))
+        for box in ((8, 0, 8, 8), (0, 8, 32, 8), (20, 16, 16, 4), (16, 20, 24, 12), (44, 16, 8, 4), (40, 20, 16, 12), (4, 16, 8, 4), (0, 26, 16, 6)):
+            part(body, *box, 2.9)
+        for box in ((16, 27, 24, 5), (4, 16, 8, 4), (0, 20, 16, 12)):
+            part(legs, *box, 2.6)
+        if name == "sharkskin":
+            # A pale belly, and gills.
+            for y in range(20, 32):
+                wide = 3 if y > 22 else 2
+                dots(body, 4, *((x, y) for x in range(24 - wide, 24 + wide)))
+            for y in range(22, 27, 2):
+                dots(body, 0, (20, y), (27, y), (18, y), (17, y), (29, y), (30, y))
+            dots(legs, 4, *((x, y) for x in range(22, 26) for y in range(27, 32)))
+        dots(body, 0, *((x, 29) for x in range(40, 56)), *((x, 26) for x in range(16)))
+        save(body, f"entity/equipment/humanoid/{name}")
+        save(legs, f"entity/equipment/humanoid_leggings/{name}")
+
+
 # From the outline to the highlight.
 METALS = {"copper": [(84, 38, 28), (128, 60, 42), (178, 94, 66), (216, 130, 98), (250, 182, 146)],
           "iron": [(58, 58, 62), (104, 104, 110), (152, 152, 156), (198, 198, 200), (238, 238, 238)],
@@ -268,6 +310,7 @@ def pressure():
 if __name__ == "__main__":
     items()
     equipment()
+    better_sets()
     suits()
     portal()
     pressure()

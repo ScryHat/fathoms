@@ -43,13 +43,36 @@ public final class GearLookTest implements FabricClientGameTest {
 				wearer(server, 2 - i * 2, 0, i * 90 + 20, "kelp", "scryhatfathoms:kelp_", "mask", "suit", "leggings", "flippers");
 			}
 			picture(context, server, "kelp", new Vec3(0, 101.5, 5.4), new Vec3(0, 100.9, 0));
+			// These are only looks so far, so Kelp items wear them.
+			for (String look : List.of("sharkskin", "deepglow", "abyssal")) {
+				server.runCommand("kill @e[type=minecraft:mannequin]");
+				context.waitTicks(60);
+				for (int i = 0; i < 3; i++) {
+					wearer(server, 2 - i * 2, 0, i * 90 + 20, look, "", "", "", "", "");
+				}
+				picture(context, server, look, new Vec3(0, 101.5, 5.4), new Vec3(0, 100.9, 0));
+				if (!look.equals("sharkskin")) {
+					server.runCommand("time set midnight");
+					context.runOnClient(client -> client.options.gamma().set(0.0));
+					picture(context, server, look + "-dark", new Vec3(0, 101.5, 5.4), new Vec3(0, 100.9, 0));
+					context.runOnClient(client -> client.options.gamma().set(0.6));
+					server.runCommand("time set noon");
+				}
+			}
 		}
 	}
 
 	private static void wearer(TestServerContext server, double x, double z, int yaw, String tag, String set, String head, String chest, String legs,
 			String feet) {
-		server.runCommand("summon minecraft:mannequin " + x + " 100 " + z + " {Rotation:[" + yaw + "f,0f],hide_description:true,immovable:true,equipment:{head:{id:\""
-				+ set + head + "\"},chest:{id:\"" + set + chest + "\"},legs:{id:\"" + set + legs + "\"},feet:{id:\"" + set + feet + "\"}}}");
+		String[][] places = {{"head", head, "mask"}, {"chest", chest, "suit"}, {"legs", legs, "leggings"}, {"feet", feet, "flippers"}};
+		StringBuilder worn = new StringBuilder();
+		for (String[] place : places) {
+			String item = set.isEmpty() ? "scryhatfathoms:kelp_" + place[2] + "\",components:{\"minecraft:equippable\":{slot:\"" + place[0]
+					+ "\",asset_id:\"scryhatfathoms:" + tag + "\"}}" : set + place[1] + "\"";
+			worn.append(place[0]).append(":{id:\"").append(item).append("},");
+		}
+		server.runCommand("summon minecraft:mannequin " + x + " 100 " + z + " {Rotation:[" + yaw + "f,0f],hide_description:true,immovable:true,equipment:{"
+				+ worn + "}}");
 	}
 
 	private static void picture(ClientGameTestContext context, TestServerContext server, String name, Vec3 from, Vec3 to) {

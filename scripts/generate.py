@@ -602,7 +602,8 @@ def rules():
     suits()
     asset("items/shark_skin", {"model": {"type": "minecraft:model", "model": mod("item/shark_skin")}})
     asset("models/item/shark_skin", {"parent": "minecraft:item/generated", "textures": {"layer0": mod("item/shark_skin")}})
-    asset("equipment/kelp", {"layers": {"humanoid": [{"texture": mod("kelp")}], "humanoid_leggings": [{"texture": mod("kelp")}]}})
+    for gear in ("kelp", "sharkskin", "deepglow", "abyssal"):
+        asset(f"equipment/{gear}", {"layers": {"humanoid": [{"texture": mod(gear)}], "humanoid_leggings": [{"texture": mod(gear)}]}})
     asset("blockstates/portal", {"variants": {f"axis={axis}": {"model": mod(f"block/portal_{axis}")} for axis in "xz"}})
     for axis, low, high, faces in (("x", [0, 0, 6], [16, 16, 10], ("north", "south")), ("z", [6, 0, 0], [10, 16, 16], ("east", "west"))):
         asset(f"models/block/portal_{axis}", {

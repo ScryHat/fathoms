@@ -1,0 +1,14 @@
+{
+	"layers": {
+		"humanoid": [
+			{
+				"texture": "scryhatfathoms:sharkskin"
+			}
+		],
+		"humanoid_leggings": [
+			{
+				"texture": "scryhatfathoms:sharkskin"
+			}
+		]
+	}
+}

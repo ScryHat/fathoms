@@ -1,0 +1,14 @@
+{
+	"layers": {
+		"humanoid": [
+			{
+				"texture": "scryhatfathoms:deepglow"
+			}
+		],
+		"humanoid_leggings": [
+			{
+				"texture": "scryhatfathoms:deepglow"
+			}
+		]
+	}
+}

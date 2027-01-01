@@ -117,6 +117,168 @@ def paint_kelp(name, face, pixel, local, at):
     return KELP[1]
 
 
+# ---------------------------------------------------------------- the better swimming sets
+
+SHARK = [(34, 42, 52), (54, 66, 78), (78, 92, 106), (106, 122, 136), (140, 156, 166), (206, 214, 214)]
+GLASS = [(8, 12, 18), (20, 30, 42), (48, 70, 88), (150, 190, 204)]
+DEEP = [(8, 10, 20), (16, 20, 36), (26, 32, 56), (40, 50, 82), (62, 76, 112)]
+GLOW = [(18, 110, 112), (52, 196, 180), (168, 255, 226)]
+SCALE = [(6, 6, 10), (16, 15, 22), (28, 26, 38), (44, 41, 58), (68, 64, 84)]
+LIGHTS = [(70, 52, 150), (132, 112, 236), (216, 208, 255)]
+BONE_WHITE = [(120, 114, 104), (176, 168, 150), (216, 210, 192)]
+
+
+def sharkskin_set():
+    return Bone("gear", (0, 0, 0), (0, 0, 0), [], [
+        Bone("head", (0, 0, 0), (0, 0, 0), [Box("mask", -4, -6, -6, 8, 4, 1), Box("snout", -5, -9, -6, 10, 3, 2)]),
+        Bone("body", (0, 0, 0), (0, 0, 0), [Box("tank", -2, 0, 3, 4, 9, 3)], [
+            Bone("fin", (0, 2, 4), (-0.65, 0, 0), [Box("fin", -0.5, 0, 0, 1, 4, 7)])]),
+        *mirrored("arm", ("arm_fin", -4.5, 4, 2, 0, 5, 4)),
+        Bone("right_foot", (0, 0, 0), (0, 0.15, 0), [Box("flipper", -3.6, 11, -13, 7, 1, 11)]),
+        Bone("left_foot", (0, 0, 0), (0, -0.15, 0), [Box("flipper", -3.4, 11, -13, 7, 1, 11)])])
+
+
+def paint_sharkskin(name, face, pixel, local, at):
+    i, j, w, h = pixel
+    edge = i in (0, w - 1) or j in (0, h - 1)
+    if name == "mask":
+        return GLASS[0] if face != "front" or edge else GLASS[3] if (i, j) in ((1, 1), (2, 1)) else GLASS[2] if i + j < 5 else GLASS[1]
+    if name == "flipper" and face in ("top", "bottom"):
+        out = round(-local[2] - 2.5)
+        # Forked like a tail.
+        if out > 7 and abs(i - 3) < out - 7:
+            return None
+        return SHARK[1 if i in (0, 6) or out > 7 else 3 if i == 3 else 2]
+    if name == "flipper":
+        return None if face == "front" else SHARK[1]
+    if name == "fin":
+        out = local[2]
+        if face in ("left", "right"):
+            return SHARK[1 if out > 5 or j == 0 else 2 if out > 3 or j == h - 1 else 3]
+        return SHARK[1]
+    if name == "arm_fin":
+        out = i if face == "left" else w - 1 - i
+        return None if j < out else SHARK[1 if j == out else 2]
+    shade = {"top": 3, "bottom": 1}.get(face, 3 - 2 * j / max(h - 1, 1)) + 0.8 * (noise(at, 2, name) - 0.5)
+    if name == "tank" and face == "back" and i in (1, 2) and j in (3, 5, 7):
+        return SHARK[0]
+    return SHARK[max(1, min(4, round(shade)))]
+
+
+def deepglow_set():
+    return Bone("gear", (0, 0, 0), (0, 0, 0), [], [
+        Bone("head", (0, 0, 0), (0, 0, 0), [Box("mask", -4, -7, -7, 8, 6, 2), Box("lamp", -5.6, -6, -3, 1, 3, 3), Box("lamp", 4.6, -6, -3, 1, 3, 3)], [
+            Bone("stalk", (0, -9, -1), (0.5, 0, 0), [Box("stalk", -0.5, -6, -0.5, 1, 6, 1)], [
+                Bone("lure", (0, -6, 0), (0, 0, 0), [Box("lure", -1, -1.5, -1, 2, 2, 2)])])]),
+        Bone("body", (0, 0, 0), (0, 0, 0), [
+            Box("front", -5, -1, -3.06, 10, 14, 0), Box("pod", -4.5, 1, 3, 4, 8, 3), Box("pod", 0.5, 1, 3, 4, 8, 3)]),
+        *mirrored("arm", ("arm_line", -4.06, -3, -3, 0, 14, 6)),
+        *mirrored("leg", ("leg_line", -2.56, -0, -2, 0, 9, 4)),
+        Bone("right_foot", (0, 0, 0), (0, 0.15, 0), [Box("flipper", -3.6, 11, -13, 7, 1, 11)]),
+        Bone("left_foot", (0, 0, 0), (0, -0.15, 0), [Box("flipper", -3.4, 11, -13, 7, 1, 11)])])
+
+
+def lit(colors, n):
+    """A color that also glows."""
+    return colors[n], colors[n]
+
+
+def paint_deepglow(name, face, pixel, local, at):
+    i, j, w, h = pixel
+    edge = i in (0, w - 1) or j in (0, h - 1)
+    if name == "lure":
+        return lit(GLOW, 2 if (i + j) % 2 == 0 else 1)
+    if name == "stalk":
+        return DEEP[3]
+    if name == "mask":
+        if face != "front":
+            return DEEP[2]
+        if edge:
+            return DEEP[1]
+        ring = i in (1, w - 2) or j in (1, h - 2)
+        return lit(GLOW, 1) if ring and not (i in (1, w - 2) and j in (1, h - 2)) else DEEP[1] if ring else GLASS[3] if (i, j) == (2, 2) else GLASS[1]
+    if name == "lamp":
+        return lit(GLOW, 2) if face in ("left", "right") and (i, j) == (1, 1) else DEEP[3]
+    if name == "front":
+        # Thin lines that run down and out, like the nerves of a leaf.
+        x = min(i, w - 1 - i)
+        line = x == 4 and 3 <= j <= 11 and j % 4 != 1 or (x + j // 2) in (6,) and x < 4 and 4 <= j
+        return lit(GLOW, 1 if x != 4 else 2) if line and face in ("front", "back") else None
+    if name in ("arm_line", "leg_line"):
+        line = i == w // 2 and j % 4 != 3 and 2 <= j < h - 2 or i == w // 2 - 1 and j % 8 == 3
+        return lit(GLOW, 1) if line else None
+    if name == "pod":
+        if face == "back" and i in (1, 2) and 2 <= j <= 5:
+            return lit(GLOW, 2 if 3 <= j <= 4 and i == 1 else 1)
+        return DEEP[1 if edge else 3 if j < 3 else 2]
+    if name == "flipper":
+        if face not in ("top", "bottom"):
+            return DEEP[1]
+        out = round(-local[2] - 2.5)
+        if out == 10 and i % 2:
+            return None
+        return lit(GLOW, 1) if out >= 9 and i % 2 == 0 or i == 3 and 2 < out < 8 and out % 2 else DEEP[1 if i in (0, 6) else 3 if i % 2 else 2]
+    return DEEP[2]
+
+
+def abyssal_set():
+    return Bone("gear", (0, 0, 0), (0, 0, 0), [], [
+        Bone("head", (0, 0, 0), (0, 0, 0), [
+            Box("brow", -5.5, -9.5, -7, 11, 4, 4), Box("mask", -4, -5.5, -6, 8, 4, 1), Box("fangs", -4.5, -2, -6.5, 9, 3, 2)], [
+            Bone("right_horn", (-4, -8, -1), (-0.9, -0.25, 0), [Box("horn", -1, -1, 0, 2, 2, 7)]),
+            Bone("left_horn", (4, -8, -1), (-0.9, 0.25, 0), [Box("horn", -1, -1, 0, 2, 2, 7)])]),
+        Bone("body", (0, 0, 0), (0, 0, 0), [Box("spine", -2.5, -1, 3, 5, 12, 3), Box("chest", -5, -1, -3.06, 10, 14, 0)], [
+            Bone(f"spike_{n}", (0, 1 + n * 4, 5.5), (-0.5, 0, 0), [Box("spike", -0.5, 0, 0, 1, 2, 5)]) for n in range(3)]),
+        *mirrored("arm", ("shoulder", -5.5, -4.5, -3.5, 5, 4, 7), ("shoulder_low", -5, -0.5, -3.5, 2, 3, 7), ("arm_lights", -4.06, 1, -3, 0, 9, 6)),
+        *mirrored("leg", ("knee", -2, 3.5, -4, 4, 4, 2)),
+        Bone("right_foot", (0, 0, 0), (0, 0.15, 0), [Box("flipper", -4.1, 11, -14, 8, 1, 12)]),
+        Bone("left_foot", (0, 0, 0), (0, -0.15, 0), [Box("flipper", -3.9, 11, -14, 8, 1, 12)])])
+
+
+def paint_abyssal(name, face, pixel, local, at):
+    i, j, w, h = pixel
+    edge = i in (0, w - 1) or j in (0, h - 1)
+    # Rows of scales: each is light on top and dark below.
+    row = j % 3
+    shift = (i + (j // 3) * 2) % 4
+    scale = SCALE[3 if row == 0 and shift in (1, 2) else 1 if row == 2 or shift == 0 else 2]
+    if name == "fangs":
+        if face not in ("front", "left", "right"):
+            return None
+        place = (i + (face != "front")) % 3
+        return None if place == 2 or place == 1 and j > 0 else BONE_WHITE[2 - j]
+    if name == "horn":
+        return BONE_WHITE[0] if face == "back" or face in ("left", "right") and (i if face == "right" else w - 1 - i) > 4 else SCALE[3 if face == "top" else 2]
+    if name == "mask":
+        if face != "front" or edge:
+            return SCALE[1]
+        return lit(LIGHTS, 2 if i in (2, 5) else 1) if j == 1 and i in (1, 2, 5, 6) else GLASS[1]
+    if name == "chest":
+        x = min(i, w - 1 - i)
+        return lit(LIGHTS, 2 if j % 4 == 2 else 1) if face in ("front", "back") and x == 3 - (j > 7) and j % 2 == 0 and 3 <= j < 12 else None
+    if name == "arm_lights":
+        return lit(LIGHTS, 2 if j % 4 == 1 else 1) if i == w // 2 and j % 2 else None
+    if name == "spine" and face == "back" and i in (0, 4) and j % 2:
+        return lit(LIGHTS, 2 if j % 4 == 1 else 1)
+    if name == "brow" and face == "front" and j == 2 and i in (1, 3, 7, 9):
+        return lit(LIGHTS, 1)
+    if name == "spike":
+        return BONE_WHITE[1 if face == "top" else 0] if local[2] > 3 else SCALE[4 if face == "top" else 3]
+    if name == "flipper":
+        if face not in ("top", "bottom"):
+            return SCALE[1]
+        out = round(-local[2] - 2.5)
+        # Claws in front.
+        if out > 8 and i % 3 == 2:
+            return None
+        if out == 11:
+            return BONE_WHITE[1] if i % 3 == 0 else None
+        return lit(LIGHTS, 1) if i in (1, 6) and out in (3, 5, 7) else scale
+    if face == "top":
+        return SCALE[4 if edge else 3]
+    return SCALE[1] if face == "bottom" else scale
+
+
 def write(name, root, painter, palette, what, *textures, size=64):
     pack(root, size, size)
     creatures.java(name, root, size, size, what)
@@ -125,11 +287,16 @@ def write(name, root, painter, palette, what, *textures, size=64):
                     .replace("scripts/creatures.py", "scripts/gear.py"))
     TEXTURES.mkdir(parents=True, exist_ok=True)
     for texture, paints, colors in textures or [(name.lower(), painter, palette)]:
-        skin, _ = paint(root, size, size, paints, colors)
+        skin, glow = paint(root, size, size, paints, colors)
         skin.save(TEXTURES / f"{texture}.png", optimize=True)
+        if glow.getbbox():
+            glow.save(TEXTURES / f"{texture}_glow.png", optimize=True)
 
 
 if __name__ == "__main__":
     write("MetalSuit", metal_suit(), None, None, "metal diving suits",
           *((f"{metal}_diving_suit", paint_metal(METALS["iron"] if metal == "diamond" else shades, shades), shades + METALS["iron"] * (metal == "diamond") + LEAD + WINDOW) for metal, shades in METALS.items()), size=128)
     write("Kelp", kelp_set(), None, None, "Kelp set", ("kelp", paint_kelp, KELP + LEATHER + BRASS + WINDOW))
+    write("Sharkskin", sharkskin_set(), None, None, "Sharkskin set", ("sharkskin", paint_sharkskin, SHARK + GLASS))
+    write("Deepglow", deepglow_set(), None, None, "Deepglow set", ("deepglow", paint_deepglow, DEEP + GLOW + GLASS))
+    write("Abyssal", abyssal_set(), None, None, "Abyssal set", ("abyssal", paint_abyssal, SCALE + LIGHTS + BONE_WHITE + GLASS))
