@@ -39,7 +39,9 @@ public final class HunterRenderer extends MobRenderer<SeaHunter, HunterState, En
 				if (state.lit > 0) {
 					pose.pushPose();
 					// Smaller and closer by as much looks the same, but with less fog, so its lights are seen from further away than itself.
-					pose.last().pose().scaleLocal(1 - 0.6F * state.inSight);
+					// Not when it is close, or the lights behind its head would shine through that.
+					float far = Math.clamp((Mth.sqrt((float) state.distanceToCameraSq) - 12) / 10, 0, 1);
+					pose.last().pose().scaleLocal(1 - 0.6F * state.inSight * far);
 					collector.order(1).submitModel(lights, state, pose, glow, light, OverlayTexture.NO_OVERLAY, state.outlineColor);
 					pose.popPose();
 				}

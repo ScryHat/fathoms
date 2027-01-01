@@ -54,7 +54,7 @@ public final class Creatures {
 		giantEel = register(registry, "giant_eel", Setting.GIANT_EEL_SPAWNING, 1, 48,
 				EntityType.Builder.of(GiantEel::new, MobCategory.MONSTER).sized(1.1F, 1.1F).eyeHeight(0.7F).notInPeaceful());
 		leviathan = register(registry, "leviathan", Setting.LEVIATHAN_SPAWNING, 1, 256,
-				EntityType.Builder.of(Leviathan::new, MobCategory.MONSTER).sized(2.6F, 2.6F).eyeHeight(1.6F).notInPeaceful());
+				EntityType.Builder.of(Leviathan::new, MobCategory.MONSTER).sized(2.8F, 2.8F).eyeHeight(1.7F).notInPeaceful());
 	}
 
 	private static <T extends SeaHunter> EntityType<T> register(BiConsumer<Identifier, EntityType<?>> registry, String name, Setting spawning,

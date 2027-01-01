@@ -69,24 +69,26 @@ public class CreatureLookTest implements FabricClientGameTest {
 
 	/** Bright first, to see every detail, and then its lights in the dark. */
 	private static void leviathan(ClientGameTestContext context, TestServerContext server) {
-		Vec3 head = bend(context, server, 200);
+		Vec3 head = bend(context, server, 215);
 		server.runCommand("effect give @a minecraft:night_vision infinite 0 true");
 		picture(context, server, "leviathan-dark", head.add(-7, 4, -17), head.add(8, 0, 0));
 		leviathan(server, head, 90, SeaHunter.NOTICING, 1);
 		context.waitTicks(40);
-		picture(context, server, "leviathan-lit", head.add(-7, 4, -17), head.add(8, 0, 0));
+		picture(context, server, "leviathan-lit", head.add(5, 3, -18), head.add(13, 0, 0));
 		leviathan(server, head, 90, SeaHunter.STRIKING, 1);
 		context.waitTicks(10);
-		picture(context, server, "leviathan-mouth", head.add(-9, -0.5, -4), head.add(0, 1, 0));
+		picture(context, server, "leviathan-fins", head.add(-5, 7, -9), head.add(6, 0, 0));
+		picture(context, server, "leviathan-mouth", head.add(-9.5, 1, -2.5), head.add(0, 1.6, 0));
 		server.runCommand("effect clear @a");
 		context.runOnClient(client -> client.options.gamma().set(0.5));
 		head = bend(context, server, 650);
 		for (int i = 0; i <= 3; i++) {
 			leviathan(server, head, 90, i == 0 ? SeaHunter.CALM : SeaHunter.NOTICING, i / 3F);
 			context.waitTicks(20);
-			picture(context, server, "leviathan-night-" + i, head.add(-7, 2, -17), head.add(8, 0, 0));
+			picture(context, server, "leviathan-night-" + i, head.add(2, 2, -17), head.add(11, 0, 0));
 		}
 		picture(context, server, "leviathan-night-far", head.add(-10, 2, -26), head.add(5, 0, 0));
+		picture(context, server, "leviathan-night-above", head.add(-7, 10, -9), head.add(6, 0, 0));
 		leviathan(server, head, 90, SeaHunter.STRIKING, 1);
 		context.waitTicks(10);
 		picture(context, server, "leviathan-night-mouth", head.add(-10, -1, -3), head.add(0, 1, 0));
@@ -294,7 +296,7 @@ public class CreatureLookTest implements FabricClientGameTest {
 		context.runOnClient(client -> client.player.lookAt(EntityAnchorArgument.Anchor.EYES, to));
 		context.getInput().pressKey(InputConstants.KEY_F1);
 		context.waitTicks(20);
-		context.takeScreenshot(TestScreenshotOptions.of(name).withSize(1280, 720));
+		context.takeScreenshot(TestScreenshotOptions.of(name).withSize(System.getenv("FATHOMS_BIG") == null ? 1280 : 2560, System.getenv("FATHOMS_BIG") == null ? 720 : 1440));
 		context.getInput().pressKey(InputConstants.KEY_F1);
 	}
 }
