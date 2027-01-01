@@ -30,6 +30,8 @@ public abstract class SeaHunter extends Monster {
 	public static final int HUNTING = 1;
 	public static final int STRIKING = 2;
 	public static final int HOLDING = 3;
+	/** It has turned to its prey and is about to strike. */
+	public static final int AIMING = 4;
 
 	/** How many ticks it is in this mood. */
 	protected int moodTicks;

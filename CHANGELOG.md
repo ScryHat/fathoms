@@ -3,6 +3,8 @@
 ## 0.7.0
 - New creature: the Giant Eel, about 10 blocks long, lives in the rock walls of the Trench. It watches who swims by with only its
   head outside, darts out up to 12 blocks to bite, and goes back into the rock.
+- The Snatcher swims with its arms trailing, like real squid. It turns around right before it grabs you, and swims down with you in
+  its arms.
 
 ## 0.6.0
 - New creature: the Anglerfish waits in the Deep and the Trench behind a light like a far campfire. It doesn't chase, but its snap

@@ -7,13 +7,17 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
-/** A squid that hunts: it creeps up, shoots forward with its arms spread, holds on and drags its prey down while it bites. */
+/**
+ * A squid that hunts. Like real ones it swims with its arms trailing. Close to its prey it turns around, shoots forward with its arms
+ * spread, holds on and drags its prey down while it bites. Where it faces is always where it goes. Only its looks are turned around.
+ */
 public class Snatcher extends SeaHunter {
 	private static final double LUNGE = 9;
 	/** From its middle to who it holds. */
@@ -24,6 +28,14 @@ public class Snatcher extends SeaHunter {
 	private Vec3 fleeTo;
 	/** How much damage it took while holding on. */
 	private float hurt;
+	/** From its prey to where it pulls. */
+	private Vec3 pull = Vec3.ZERO;
+
+	/** Only on the client: where its arms point. */
+	private float armsYaw;
+	private float oldArmsYaw;
+	private float armsPitch;
+	private float oldArmsPitch;
 
 	public Snatcher(EntityType<? extends Snatcher> type, Level level) {
 		super(type, level);
@@ -49,6 +61,33 @@ public class Snatcher extends SeaHunter {
 		return Setting.SNATCHER_SPEED.perTick() * 0.18;
 	}
 
+	/** Arms last, unless it is after somebody right in front of it. */
+	private boolean armsTrail() {
+		return mood() == CALM || mood() == HUNTING;
+	}
+
+	@Override
+	public void tick() {
+		super.tick();
+		if (level().isClientSide()) {
+			float yaw = armsTrail() ? getYRot() + 180 : getYRot();
+			float pitch = armsTrail() ? -getXRot() : getXRot();
+			boolean first = tickCount < 3;
+			oldArmsYaw = first ? yaw : armsYaw;
+			oldArmsPitch = first ? pitch : armsPitch;
+			armsYaw = Mth.approachDegrees(oldArmsYaw, yaw, 20);
+			armsPitch = Mth.approachDegrees(oldArmsPitch, pitch, 12);
+		}
+	}
+
+	public float armsYaw(float partialTick) {
+		return Mth.rotLerp(partialTick, oldArmsYaw, armsYaw);
+	}
+
+	public float armsPitch(float partialTick) {
+		return Mth.lerp(partialTick, oldArmsPitch, armsPitch);
+	}
+
 	@Override
 	protected void hunt(ServerLevel level, LivingEntity prey) {
 		double speed = Setting.SNATCHER_SPEED.perTick();
@@ -66,20 +105,25 @@ public class Snatcher extends SeaHunter {
 				if (distance < ARMS + 0.8 && prey.isInWater()) {
 					setMood(HOLDING);
 					hurt = 0;
+					pull = center().subtract(at).normalize();
 					playSound(SoundEvents.SQUID_SQUIRT, 1.5F, 0.5F);
 				} else if (moodTicks > 50 || !prey.isInWater()) {
 					flee(prey, 50);
 				}
 			}
-			default -> {
-				// Closer bit by bit, then it waits for a moment.
-				if (distance > LUNGE * 0.8) {
-					swim(at, speed * (distance > LUNGE * 1.5 ? 0.45 : 0.25), 6, true);
-				} else {
-					swim(at, 0.01, 10, false);
-				}
-				if (distance < LUNGE && moodTicks > 40 && prey.isInWater() && hasLineOfSight(prey) && isFacing(at)) {
+			case AIMING -> {
+				swim(at, 0.01, 10, false);
+				if (distance > LUNGE * 1.3 || !prey.isInWater()) {
+					setMood(HUNTING);
+				} else if (distance < LUNGE && moodTicks > 25 && hasLineOfSight(prey) && isFacing(at)) {
 					setMood(STRIKING);
+				}
+			}
+			default -> {
+				// Closer bit by bit.
+				swim(at, speed * (distance > LUNGE * 1.5 ? 0.45 : 0.25), 6, true);
+				if (distance < LUNGE * 0.8 && prey.isInWater()) {
+					setMood(AIMING);
 				}
 			}
 		}
@@ -91,12 +135,15 @@ public class Snatcher extends SeaHunter {
 			letGo(level, prey);
 			return;
 		}
-		// Both sink. The squid keeps its prey at its mouth, and the prey can't swim away.
+		// It swims down and pulls its prey along in its arms, and the prey can't swim away.
+		Vec3 flat = pull.multiply(1, 0, 1);
+		Vec3 wanted = (flat.lengthSqr() < 0.01 ? new Vec3(1, 0, 0) : flat.normalize()).add(0, -1.2, 0).normalize();
+		pull = pull.lerp(wanted, 0.1).normalize();
 		Vec3 down = new Vec3(0, -Setting.SNATCHER_DRAG.perTick(), 0);
 		Vec3 toPrey = at.subtract(center());
 		Vec3 way = toPrey.normalize();
 		face((float) Math.toDegrees(Math.atan2(way.z, way.x)) - 90, (float) -Math.toDegrees(Math.atan2(way.y, way.horizontalDistance())));
-		setDeltaMovement(toPrey.subtract(way.scale(ARMS)).scale(0.4).add(down));
+		setDeltaMovement(toPrey.add(pull.scale(ARMS)).scale(0.4).add(down));
 		prey.setDeltaMovement(way.multiply(-0.04, 0, -0.04).add(down));
 		if (prey instanceof ServerPlayer player) {
 			player.connection.send(new ClientboundSetEntityMotionPacket(player));
@@ -116,6 +163,8 @@ public class Snatcher extends SeaHunter {
 	private void flee(LivingEntity from, int ticks) {
 		setMood(HUNTING);
 		fleeing = ticks;
+		// Its arms still point at its prey, so it is already on its way.
+		face(getYRot() + 180, -getXRot());
 		Vec3 away = center().subtract(from.position()).multiply(1, 0, 1);
 		fleeTo = center().add((away.lengthSqr() < 0.01 ? new Vec3(1, 0, 0) : away.normalize()).scale(40)).add(0, random.nextDouble() * 10 - 5, 0);
 	}

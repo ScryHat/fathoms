@@ -54,6 +54,8 @@ public class CreatureHuntTest implements FabricClientGameTest {
 				eel(context, server);
 			} else if ("anglerfish".equals(System.getenv("FATHOMS_CREATURE"))) {
 				anglerfish(context, server);
+			} else if ("snatcher".equals(System.getenv("FATHOMS_CREATURE"))) {
+				snatcher(context, server);
 			} else {
 				eel(context, server);
 				anglerfish(context, server);
@@ -210,12 +212,22 @@ public class CreatureHuntTest implements FabricClientGameTest {
 	private static void snatcher(ClientGameTestContext context, TestServerContext server) {
 		start(context, server, Creatures.snatcher, new Vec3(12, 1, 6), 220);
 		boolean held = false;
+		boolean aimed = false;
 		for (int i = 0; i < 100 && !held; i++) {
 			context.waitTicks(4);
 			Look look = look(server, Creatures.snatcher);
 			log(i, look);
 			held = look.mood == SeaHunter.HOLDING;
+			if (i == 3) {
+				picture(context, server, Creatures.snatcher, "snatcher-comes");
+			}
+			if (look.mood == SeaHunter.AIMING && !aimed) {
+				aimed = true;
+				context.waitTicks(8);
+				picture(context, server, Creatures.snatcher, "snatcher-aims");
+			}
 		}
+		check(aimed, "The snatcher doesn't turn around first");
 		check(held, "The snatcher doesn't grab");
 		Look before = look(server, Creatures.snatcher);
 		for (int i = 0; i < 10; i++) {
@@ -244,6 +256,7 @@ public class CreatureHuntTest implements FabricClientGameTest {
 		context.waitTicks(40);
 		Look fled = look(server, Creatures.snatcher);
 		log(-2, fled);
+		picture(context, server, Creatures.snatcher, "snatcher-flees");
 		check(fled.distance > 6, "It doesn't swim away: " + fled);
 	}
 

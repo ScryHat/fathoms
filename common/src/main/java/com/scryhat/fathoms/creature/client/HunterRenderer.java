@@ -2,6 +2,7 @@ package com.scryhat.fathoms.creature.client;
 
 import com.scryhat.fathoms.Fathoms;
 import com.scryhat.fathoms.creature.SeaHunter;
+import com.scryhat.fathoms.creature.Snatcher;
 import com.scryhat.fathoms.creature.Trail;
 import java.util.Map;
 import net.minecraft.client.model.EntityModel;
@@ -68,6 +69,10 @@ public final class HunterRenderer extends MobRenderer<SeaHunter, HunterState, En
 		state.stroke = entity.stroke(partialTick);
 		state.strike = entity.strike(partialTick);
 		state.hold = entity.hold(partialTick);
+		if (entity instanceof Snatcher snatcher) {
+			state.bodyRot = snatcher.armsYaw(partialTick);
+			state.xRot = snatcher.armsPitch(partialTick);
+		}
 		Trail trail = entity.trail();
 		if (trail != null) {
 			if (state.bendYaw.length != trail.parts()) {

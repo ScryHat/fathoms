@@ -54,7 +54,7 @@ On a dedicated server, a changed `swim_speed` doesn't reach the players, and wit
 | Tiger Shark | Twilight | Circles closer and closer, rushes in for one bite, and comes back. |
 | Great White Shark | Deep and Trench, rare | The same, but much bigger and harder to kill. |
 | Whale Shark | Twilight, rare | Huge, and never attacks. |
-| Snatcher | Deep and Trench | A squid that creeps up, grabs you, and bites while it drags you down. Hurt it enough and it lets go. |
+| Snatcher | Deep and Trench | A squid that creeps up with its arms trailing, turns around, grabs you, and bites while it drags you down. Hurt it enough and it lets go. |
 | Anglerfish | Deep and Trench | Waits behind a light that looks like a far campfire, and snaps at who comes close. It doesn't chase. |
 | Giant Eel | Trench | About 10 blocks long. Looks out of a rock wall, darts out to bite, and goes back into the rock. |
 
