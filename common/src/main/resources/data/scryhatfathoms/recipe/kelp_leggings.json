@@ -1,0 +1,17 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "equipment",
+	"group": "kelp_gear",
+	"key": {
+		"K": "minecraft:dried_kelp",
+		"L": "minecraft:leather_leggings"
+	},
+	"pattern": [
+		"KKK",
+		"KLK",
+		"K K"
+	],
+	"result": {
+		"id": "scryhatfathoms:kelp_leggings"
+	}
+}

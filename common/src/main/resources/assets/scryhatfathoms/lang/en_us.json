@@ -1,0 +1,22 @@
+{
+	"block.scryhatfathoms.portal": "Ocean Portal",
+	"item.scryhatfathoms.kelp_mask": "Kelp Mask",
+	"item.scryhatfathoms.kelp_suit": "Kelp Suit",
+	"item.scryhatfathoms.kelp_leggings": "Kelp Leggings",
+	"item.scryhatfathoms.kelp_flippers": "Kelp Flippers",
+	"item.scryhatfathoms.gear.depth": "%s blocks more diving depth",
+	"item.scryhatfathoms.gear.warmth": "Cold builds up %s%% slower",
+	"item.scryhatfathoms.gear.sight": "See %s%% further underwater",
+	"item.scryhatfathoms.gear.swimming": "%s%% faster swimming",
+	"biome.scryhatfathoms.shallows": "Shallows",
+	"biome.scryhatfathoms.twilight": "Twilight",
+	"dimension.scryhatfathoms.fathoms": "Fathoms",
+	"death.attack.scryhatfathoms.pressure": "%1$s was crushed by the deep",
+	"death.attack.scryhatfathoms.pressure.player": "%1$s was crushed by the deep while fighting %2$s",
+	"death.attack.scryhatfathoms.cold": "%1$s got too cold in the deep",
+	"death.attack.scryhatfathoms.cold.player": "%1$s got too cold in the deep while fighting %2$s",
+	"message.scryhatfathoms.pressure": "Too deep! You are %s blocks down, and your gear holds to %s",
+	"message.scryhatfathoms.cold": "You are getting cold. Warm up by a fire in an air pocket",
+	"message.scryhatfathoms.ring.broken": "The ring has gaps. Fill them with prismarine",
+	"message.scryhatfathoms.ring.wrong_place": "Nothing happens. This only works in the Overworld"
+}

@@ -1,0 +1,10 @@
+{
+	"variants": {
+		"axis=x": {
+			"model": "scryhatfathoms:block/portal_x"
+		},
+		"axis=z": {
+			"model": "scryhatfathoms:block/portal_z"
+		}
+	}
+}

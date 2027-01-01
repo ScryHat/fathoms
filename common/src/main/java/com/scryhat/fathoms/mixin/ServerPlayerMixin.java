@@ -1,0 +1,42 @@
+package com.scryhat.fathoms.mixin;
+
+import com.scryhat.fathoms.Dive;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+/** Pressure and cold. How cold a player is stays when they leave the game, so that leaving doesn't warm them up. */
+@Mixin(ServerPlayer.class)
+abstract class ServerPlayerMixin implements Dive.Diver {
+	@Unique
+	private static final String COLD = "scryhatfathoms:cold";
+	@Unique
+	private final Dive scryhatfathoms$dive = new Dive();
+
+	@Override
+	public Dive scryhatfathoms$dive() {
+		return scryhatfathoms$dive;
+	}
+
+	@Inject(method = "doTick", at = @At("TAIL"))
+	private void scryhatfathoms$tick(CallbackInfo info) {
+		scryhatfathoms$dive.tick((ServerPlayer) (Object) this);
+	}
+
+	@Inject(method = "readAdditionalSaveData", at = @At("TAIL"))
+	private void scryhatfathoms$read(ValueInput input, CallbackInfo info) {
+		scryhatfathoms$dive.setCold(input.getFloatOr(COLD, 0));
+	}
+
+	@Inject(method = "addAdditionalSaveData", at = @At("TAIL"))
+	private void scryhatfathoms$write(ValueOutput output, CallbackInfo info) {
+		if (scryhatfathoms$dive.cold() > 0) {
+			output.putFloat(COLD, scryhatfathoms$dive.cold());
+		}
+	}
+}

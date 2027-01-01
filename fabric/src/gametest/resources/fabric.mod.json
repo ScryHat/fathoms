@@ -1,0 +1,22 @@
+{
+	"schemaVersion": 1,
+	"id": "scryhatfathoms_tests",
+	"version": "1.0.0",
+	"name": "Fathoms game tests",
+	"environment": "*",
+	"entrypoints": {
+		"fabric-gametest": [
+			"com.scryhat.fathoms.FathomsGameTests"
+		],
+		"fabric-client-gametest": [
+			"com.scryhat.fathoms.FathomsClientTest"
+		]
+	},
+	"mixins": [
+		"scryhatfathoms_tests.mixins.json"
+	],
+	"depends": {
+		"scryhatfathoms": "*",
+		"fabric-api": "*"
+	}
+}

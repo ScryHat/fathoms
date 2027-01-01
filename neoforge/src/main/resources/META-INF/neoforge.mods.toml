@@ -1,0 +1,31 @@
+modLoader = "javafml"
+loaderVersion = "[1,)"
+license = "All-Rights-Reserved"
+issueTrackerURL = "https://github.com/ScryHat/fathoms/issues"
+
+[[mods]]
+modId = "scryhatfathoms"
+version = "${version}"
+displayName = "Fathoms"
+authors = "ScryHat"
+displayURL = "https://github.com/ScryHat/fathoms"
+description = '''
+Wake the broken portals in ocean ruins with a Heart of the Sea, and dive into an endless ocean where pressure and cold get worse the deeper you go.
+'''
+
+[[mixins]]
+config = "scryhatfathoms.mixins.json"
+
+[[dependencies.scryhatfathoms]]
+modId = "neoforge"
+type = "required"
+versionRange = "[${neoforge_version},)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.scryhatfathoms]]
+modId = "minecraft"
+type = "required"
+versionRange = "[${minecraft_version},${next_minecraft_version})"
+ordering = "NONE"
+side = "BOTH"

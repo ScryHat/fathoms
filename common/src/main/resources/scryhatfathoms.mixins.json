@@ -1,0 +1,19 @@
+{
+	"required": true,
+	"package": "com.scryhat.fathoms.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"mixins": [
+		"NoiseBasedChunkGeneratorMixin",
+		"ItemMixin",
+		"LivingEntityMixin",
+		"PlayerMixin",
+		"ServerPlayerMixin"
+	],
+	"client": [
+		"client.HudMixin",
+		"client.LocalPlayerMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

@@ -1,0 +1,45 @@
+package com.scryhat.fathoms;
+
+import net.minecraft.tags.FluidTags;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+
+/** How deep someone is and how deep they can go. The client works this out as well, for what it shows. */
+public final class Depths {
+	/** The same numbers as in scripts/generate.py. They tell our terrain from the game's. */
+	public static final int SEA_LEVEL = 160;
+	public static final int MIN_Y = -896;
+	/** How deep anyone can go without gear, and where the cold starts. The terrain in scripts/generate.py fits it. */
+	public static final int SHALLOWS = 40;
+
+	private Depths() {
+	}
+
+	public static boolean isOcean(Level level) {
+		return level.dimension() == Fathoms.OCEAN;
+	}
+
+	/** Blocks from the surface to the eyes. */
+	public static double depth(LivingEntity entity) {
+		return entity.level().getSeaLevel() - entity.getEyeY();
+	}
+
+	public static int limit(LivingEntity entity) {
+		return SHALLOWS + DivingPiece.worn(entity) * DivingPiece.DEPTH;
+	}
+
+	/** Whether someone has their head in water. Air keeps both pressure and more cold away. */
+	public static boolean isDiving(LivingEntity entity) {
+		return isOcean(entity.level()) && entity.isEyeInFluid(FluidTags.WATER);
+	}
+
+	/** How many blocks too deep someone is. 0 or less is fine. */
+	public static double tooDeep(Player player) {
+		return !isDiving(player) || isImmune(player) ? 0 : depth(player) - limit(player);
+	}
+
+	static boolean isImmune(Player player) {
+		return player.getAbilities().invulnerable || player.isSpectator();
+	}
+}

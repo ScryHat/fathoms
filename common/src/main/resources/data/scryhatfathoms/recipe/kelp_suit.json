@@ -1,0 +1,17 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "equipment",
+	"group": "kelp_gear",
+	"key": {
+		"K": "minecraft:dried_kelp",
+		"L": "minecraft:leather_chestplate"
+	},
+	"pattern": [
+		"KLK",
+		"KKK",
+		"KKK"
+	],
+	"result": {
+		"id": "scryhatfathoms:kelp_suit"
+	}
+}

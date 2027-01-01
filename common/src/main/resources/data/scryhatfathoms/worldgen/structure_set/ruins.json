@@ -1,0 +1,18 @@
+{
+	"structures": [
+		{
+			"structure": "scryhatfathoms:ruin_shallows",
+			"weight": 1
+		},
+		{
+			"structure": "scryhatfathoms:ruin_twilight",
+			"weight": 1
+		}
+	],
+	"placement": {
+		"type": "minecraft:random_spread",
+		"spacing": 7,
+		"separation": 3,
+		"salt": 561237811
+	}
+}

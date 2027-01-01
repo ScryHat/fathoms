@@ -1,0 +1,42 @@
+{
+	"type": "scryhatfathoms:fathoms",
+	"generator": {
+		"type": "minecraft:noise",
+		"settings": "scryhatfathoms:fathoms",
+		"biome_source": {
+			"type": "minecraft:multi_noise",
+			"biomes": [
+				{
+					"biome": "scryhatfathoms:twilight",
+					"parameters": {
+						"temperature": 0.0,
+						"humidity": 0.0,
+						"continentalness": [
+							-2.0,
+							0.0
+						],
+						"erosion": 0.0,
+						"depth": 0.0,
+						"weirdness": 0.0,
+						"offset": 0.0
+					}
+				},
+				{
+					"biome": "scryhatfathoms:shallows",
+					"parameters": {
+						"temperature": 0.0,
+						"humidity": 0.0,
+						"continentalness": [
+							0.0,
+							2.0
+						],
+						"erosion": 0.0,
+						"depth": 0.0,
+						"weirdness": 0.0,
+						"offset": 0.0
+					}
+				}
+			]
+		}
+	}
+}

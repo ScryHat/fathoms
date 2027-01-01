@@ -1,0 +1,74 @@
+plugins {
+	// Minecraft 26.x is not obfuscated, so Loom is set up without remapping.
+	id 'dev.architectury.loom-no-remap' version "${loom_version}" apply false
+	id 'architectury-plugin' version "${architectury_plugin_version}"
+	id 'com.gradleup.shadow' version '9.4.3' apply false
+}
+
+// Everything that depends on the Minecraft version, from versions/<minecraft>.properties.
+file("versions/${minecraft}.properties").withReader('UTF-8') { reader ->
+	def versions = new Properties()
+	versions.load(reader)
+	versions.each { name, value -> ext.set(name as String, value) }
+}
+
+// -Pnewest_patch: test against the newest Minecraft patch. Releases are always built without it.
+if (project.hasProperty('newest_patch')) {
+	for (name in ['minecraft_version', 'fabric_api_version', 'neoforge_version']) {
+		ext.set(name, project.property("newest_${name}"))
+	}
+}
+
+architectury {
+	minecraft = project.minecraft_version
+}
+
+allprojects {
+	group = rootProject.maven_group
+	version = rootProject.mod_version
+}
+
+subprojects {
+	apply plugin: 'dev.architectury.loom-no-remap'
+	apply plugin: 'architectury-plugin'
+
+	base {
+		archivesName = "${rootProject.mod_id}-${project.name}"
+	}
+
+	dependencies {
+		minecraft "net.minecraft:minecraft:${rootProject.minecraft_version}"
+	}
+
+	java {
+		withSourcesJar()
+
+		sourceCompatibility = JavaVersion.toVersion(rootProject.java_version)
+		targetCompatibility = JavaVersion.toVersion(rootProject.java_version)
+	}
+
+	tasks.withType(JavaCompile).configureEach {
+		it.options.release = rootProject.java_version as int
+	}
+
+	// Same source, same jar bytes: a rebuilt release matches the one already in the catalog.
+	tasks.withType(AbstractArchiveTask).configureEach {
+		preserveFileTimestamps = false
+		reproducibleFileOrder = true
+	}
+}
+
+// Release jars are named <modid>_<minecraft version>_<loader>_<mod version>.jar,
+// e.g. scryhatfathoms_26.4_fabric_0.1.0.jar: the naming standard of the scryhat-mc-mods repo.
+// The loader modules use this for their shadowJar (the jar that ships).
+ext.releaseName = { String loader ->
+	"${rootProject.mod_id}_${rootProject.minecraft_version}_${loader}_${rootProject.mod_version}"
+}
+
+// The two jars that ship, staged in build/release/<minecraft version> for CI checks and the shared publisher.
+tasks.register('releaseJars', Sync) {
+	into layout.buildDirectory.dir("release/${minecraft_version}")
+	for (loader in ['fabric', 'neoforge']) {
+		from(project(":${loader}").tasks.named('shadowJar').flatMap { it.archiveFile })
+	}
+}

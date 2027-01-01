@@ -1,0 +1,30 @@
+{
+	"schemaVersion": 1,
+	"id": "scryhatfathoms",
+	"version": "${version}",
+	"name": "Fathoms",
+	"description": "Wake the broken portals in ocean ruins with a Heart of the Sea, and dive into an endless ocean where pressure and cold get worse the deeper you go.",
+	"authors": [
+		"ScryHat"
+	],
+	"contact": {
+		"homepage": "https://github.com/ScryHat/fathoms",
+		"sources": "https://github.com/ScryHat/fathoms"
+	},
+	"license": "All-Rights-Reserved",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"com.scryhat.fathoms.fabric.FathomsFabric"
+		]
+	},
+	"mixins": [
+		"scryhatfathoms.mixins.json"
+	],
+	"depends": {
+		"fabricloader": ">=${fabric_loader_version}",
+		"minecraft": "~${minecraft_version}",
+		"java": ">=${java_version}",
+		"fabric-api": ">=${fabric_api_version}"
+	}
+}
