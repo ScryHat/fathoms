@@ -119,6 +119,55 @@ def equipment():
     save(legs, "entity/equipment/humanoid_leggings/kelp")
 
 
+def better_items():
+    """The items of the better sets have the shapes of the Kelp ones, in their own colors and with what sets them apart."""
+    looks = {
+        "sharkskin": ({"k": (24, 30, 38), "d": (54, 66, 78), "g": (78, 92, 106), "l": (106, 122, 136), "h": (150, 164, 174),
+                       "b": (40, 46, 54), "B": (206, 214, 214), "o": (48, 58, 70), "O": (132, 146, 156)},
+                      {"mask": [(7, 1, "k"), (8, 1, "k"), (7, 0, "k"), (8, 2, "g"), (7, 2, "l")],
+                       "flippers": [(3, 4, "B"), (4, 4, "B"), (11, 4, "B"), (12, 4, "B")]}),
+        "deepglow": ({"k": (8, 10, 20), "d": (16, 20, 36), "g": (26, 32, 56), "l": (40, 50, 82), "h": (62, 76, 112),
+                      "b": (18, 110, 112), "B": (52, 196, 180), "o": (40, 50, 82), "O": (62, 76, 112)},
+                     {"mask": [(8, 1, "k"), (9, 0, "k"), (10, 0, "k"), (11, 0, "k"), (12, 1, "y"), (12, 2, "Y"), (13, 2, "y"), (13, 1, "Y")],
+                      "suit": [(3, 4, "y"), (12, 4, "y"), (2, 5, "b"), (13, 5, "b")],
+                      "leggings": [(4, 5, "B"), (11, 5, "B"), (4, 10, "b"), (11, 10, "b")],
+                      "flippers": [(3, 8, "y"), (12, 8, "y"), (2, 10, "B"), (13, 10, "B")]}),
+        "abyssal": ({"k": (4, 4, 8), "d": (20, 18, 28), "g": (34, 31, 46), "l": (52, 48, 68), "h": (84, 78, 104),
+                     "b": (16, 15, 22), "B": (68, 64, 84), "o": (44, 41, 58), "O": (96, 90, 118)},
+                    {"mask": [(3, 2, "k"), (2, 1, "k"), (2, 0, "k"), (3, 1, "h"), (12, 2, "k"), (13, 1, "k"), (13, 0, "k"), (12, 1, "h"), (4, 3, "y"),
+                              (11, 3, "y")],
+                     "suit": [(0, 2, "k"), (15, 2, "k"), (1, 1, "h"), (14, 1, "h"), (4, 9, "y"), (4, 11, "y"), (11, 9, "y"), (11, 11, "y")],
+                     "leggings": [(3, 7, "k"), (4, 4, "y"), (11, 4, "y"), (4, 9, "y"), (11, 9, "y")],
+                     "flippers": [(3, 3, "y"), (12, 3, "y"), (2, 9, "y"), (13, 9, "y")]})}
+    green = dict(COLORS)
+    for name, (colors, details) in looks.items():
+        COLORS.update({letter: (*color, 255) for letter, color in colors.items()})
+        back = {green[letter]: COLORS[letter] for letter in colors}
+        for piece in ("mask", "suit", "leggings", "flippers"):
+            image = Image.open(OUT / f"item/kelp_{piece}.png").convert("RGBA")
+            image.putdata([back.get(pixel, pixel) for pixel in image.getdata()])
+            for x, y, letter in details.get(piece, ()):
+                image.putpixel((x, y), COLORS[letter])
+            save(image, f"item/{name}_{piece}")
+        if name == "deepglow":
+            sprite("anglerfish_lure", [
+                "................", "................", "....kkkk........", "...kllggk.......", "..klk..kgk......", "..kgk...kgk.....",
+                "..kdk....kk.....", "...kk...........", "................".replace("................", ".........bBb...."), "........BYYyB...",
+                "........YYYYy...", "........yYYyB...", ".........ByB....", "................", "................", "................"])
+        if name == "abyssal":
+            sprite("leviathan_scale", [
+                "................", "......kkkk......", "....kklhllkk....", "...klhhlllldk...", "..klhhlllgggdk..", "..khhlllggggdk..",
+                "..klhllgggggdk..", "..kllllggggddk..", "..kgllggggyddk..", "...kglggggydk...", "...kggggyyddk...", "....kggyyddk....",
+                ".....kddddk.....", "......kddk......", ".......kk.......", "................"])
+    COLORS.update(green)
+    # From here on, its own reds.
+    COLORS.update({"m": (52, 14, 22, 255), "t": (104, 28, 38, 255), "S": (152, 48, 54, 255), "T": (196, 84, 80, 255), "p": (226, 170, 160, 255)})
+    sprite("snatcher_hide", [
+        "................", "...mm......mm...", "..mSTmmmmmmTSm..", "..mtSTSSSSTStm..", "...mtSSTSSSSm...", "...mSSpSSSpSm...",
+        "...mSSSSTSSSm...", "...mtSSSSSStm...", "...mSSpSSSpSm...", "...mSTSSSSSSm...", "..mtSSSSTSSStm..", "..mStmtSSmtStm..",
+        "..mSm.mSSm.mSm..", "..mtm.mttm.mtm..", "...m...mm...m...", "................"])
+
+
 def better_sets():
     """Sharkskin, Deepglow and Abyssal. What stands out from the body is in scripts/gear.py."""
     sets = {
@@ -310,6 +359,7 @@ def pressure():
 if __name__ == "__main__":
     items()
     equipment()
+    better_items()
     better_sets()
     suits()
     portal()

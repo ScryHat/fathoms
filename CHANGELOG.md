@@ -1,8 +1,18 @@
 # Changelog
 
-## 0.9.1
+## 0.10.2
 - The Leviathan has a shape of its own: a huge head on a narrow neck, a heavy chest with huge webbed fins and a tall sail, and a thin tail.
   Its teeth are crooked, and lights run along its fins too.
+
+## 0.10.1
+- Warm currents only stop the cold from building. Warming up needs a fire, as everywhere.
+
+## 0.10.0
+- New swimming gear: Sharkskin holds to 500 blocks, Deepglow to 800 and Abyssal to 1,000. Each set is made from the one before it at a
+  smithing table, with what Tiger Sharks, Snatchers, Anglerfish and Leviathans drop.
+- Warm currents: wide bubble columns in pairs, one that carries you down and one that carries you up, 20 blocks per second. They warm
+  you up, too. Bubble columns that you build in this ocean are just as fast.
+- `/fathoms diving` changes the numbers of the new gear and the speed of the currents.
 
 ## 0.9.0
 - New: metal diving suits in copper, iron, diamond and netherite. They go to any depth and carry 10 to 20 minutes of air, but

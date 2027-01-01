@@ -17,7 +17,6 @@ import net.minecraft.client.renderer.entity.layers.EyesLayer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
@@ -42,7 +41,7 @@ public final class HunterRenderer extends MobRenderer<SeaHunter, HunterState, En
 					// Not when it is close, or the lights behind its head would shine through that.
 					float far = Math.clamp((Mth.sqrt((float) state.distanceToCameraSq) - 12) / 10, 0, 1);
 					pose.last().pose().scaleLocal(1 - 0.6F * state.inSight * far);
-					collector.order(1).submitModel(lights, state, pose, glow, light, OverlayTexture.NO_OVERLAY, state.outlineColor);
+					LightsVersioned.submit(collector, lights, state, pose, glow, light);
 					pose.popPose();
 				}
 			}

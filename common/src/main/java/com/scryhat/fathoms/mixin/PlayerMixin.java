@@ -1,6 +1,7 @@
 package com.scryhat.fathoms.mixin;
 
 import com.llamalad7.mixinextras.sugar.Local;
+import com.scryhat.fathoms.Currents;
 import com.scryhat.fathoms.Dive;
 import com.scryhat.fathoms.DivingSuit;
 import com.scryhat.fathoms.Swimming;
@@ -21,6 +22,14 @@ abstract class PlayerMixin {
 	@ModifyConstant(method = "travel", constant = {@Constant(doubleValue = 0.085), @Constant(doubleValue = 0.06)})
 	private double scryhatfathoms$swim(double speed) {
 		return speed * Swimming.speed((Player) (Object) this);
+	}
+
+	@Inject(method = {"onInsideBubbleColumn", "onAboveBubbleColumn"}, at = @At("HEAD"), cancellable = true)
+	private void scryhatfathoms$carry(CallbackInfo info, @Local(argsOnly = true) boolean down) {
+		Player player = (Player) (Object) this;
+		if (!player.getAbilities().flying && Currents.carry(player, down)) {
+			info.cancel();
+		}
 	}
 
 	@Inject(method = "updateSwimming", at = @At("HEAD"), cancellable = true)

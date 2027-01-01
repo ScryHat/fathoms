@@ -98,7 +98,9 @@
 	"features": [
 		[],
 		[],
-		[],
+		[
+			"scryhatfathoms:currents"
+		],
 		[],
 		[],
 		[],
@@ -136,8 +138,7 @@
 			"minecraft:kelp_cold",
 			"scryhatfathoms:kelp_forest",
 			"scryhatfathoms:glow_patch",
-			"scryhatfathoms:glow_patch_rare",
-			"scryhatfathoms:vent_twilight"
+			"scryhatfathoms:glow_patch_rare"
 		],
 		[
 			"scryhatfathoms:ceiling"

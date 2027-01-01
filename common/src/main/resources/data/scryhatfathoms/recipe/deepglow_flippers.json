@@ -1,0 +1,9 @@
+{
+	"type": "minecraft:smithing_transform",
+	"template": "scryhatfathoms:anglerfish_lure",
+	"base": "scryhatfathoms:sharkskin_flippers",
+	"addition": "scryhatfathoms:snatcher_hide",
+	"result": {
+		"id": "scryhatfathoms:deepglow_flippers"
+	}
+}

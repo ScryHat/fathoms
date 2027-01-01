@@ -92,19 +92,25 @@ public final class Setting {
 	public static final Setting LEVIATHAN_WARNING = new Setting(LEVIATHAN, "warning", 3, 0, 60);
 	public static final Setting LEVIATHAN_SPAWNING = new Setting(LEVIATHAN, "spawning", 50, 0, 100);
 
-	private static final String KELP = "kelp";
-	/** How many blocks down a full set holds. */
-	public static final Setting KELP_DEPTH = new Setting(Kind.DIVING, KELP, "depth", 300, 140, 1100);
-	/** For how many seconds the tank of the suit has air, on top of the 15 that everyone has. */
-	public static final Setting KELP_TANK = new Setting(Kind.DIVING, KELP, "tank", 75, 0, 1500);
-	/** What the mask saves of the air, in percent. */
-	public static final Setting KELP_AIR = new Setting(Kind.DIVING, KELP, "air_saved", 25, 0, 100);
-	/** What the leggings save of the hunger from swimming, in percent. */
-	public static final Setting KELP_HUNGER = new Setting(Kind.DIVING, KELP, "hunger_saved", 10, 0, 100);
-	/** How much faster the flippers are, in percent. */
-	public static final Setting KELP_SWIMMING = new Setting(Kind.DIVING, KELP, "swim_speed", 20, 0, 300);
-	/** How much of the cold each piece keeps out, in percent. */
-	public static final Setting KELP_WARMTH = new Setting(Kind.DIVING, KELP, "warmth", 5, 0, 20);
+	/** What every swimming set has. */
+	public record SetSettings(Setting depth, Setting tank, Setting air, Setting hunger, Setting swimming, Setting warmth) {
+	}
+
+	public static final SetSettings KELP = set("kelp", 300, 75, 25, 10, 20, 5);
+	public static final SetSettings SHARKSKIN = set("sharkskin", 500, 140, 35, 20, 30, 13);
+	public static final SetSettings DEEPGLOW = set("deepglow", 800, 185, 45, 30, 40, 16);
+	public static final SetSettings ABYSSAL = set("abyssal", 1000, 225, 50, 40, 50, 19);
+
+	/**
+	 * A full set holds this many blocks down, and its tank has air for this many seconds on top of the 15 that everyone has. The rest is in
+	 * percent: what the mask saves of the air and the leggings of the hunger from swimming, how much faster the flippers are, and
+	 * how much of the cold each piece keeps out.
+	 */
+	private static SetSettings set(String name, double depth, double tank, double air, double hunger, double swimming, double warmth) {
+		return new SetSettings(new Setting(Kind.DIVING, name, "depth", depth, 140, 1100), new Setting(Kind.DIVING, name, "tank", tank, 0, 1500),
+				new Setting(Kind.DIVING, name, "air_saved", air, 0, 100), new Setting(Kind.DIVING, name, "hunger_saved", hunger, 0, 100),
+				new Setting(Kind.DIVING, name, "swim_speed", swimming, 0, 300), new Setting(Kind.DIVING, name, "warmth", warmth, 0, 20));
+	}
 
 	/** What every metal suit has. */
 	public record SuitSettings(Setting lasts, Setting air, Setting bite, Setting coal, Setting sink, Setting rise, Setting land) {
@@ -132,6 +138,9 @@ public final class Setting {
 	public static final Setting WATER_HUNGER = new Setting(Kind.DIVING, WATER, "blocks_per_hunger", 50, 1, 10000);
 	/** How many seconds it takes to be fully cold without gear, right where the cold starts. */
 	public static final Setting WATER_COLD = new Setting(Kind.DIVING, WATER, "cold_after", 120, 1, 10000);
+	/** How fast bubble columns carry players in this ocean, in blocks per second. */
+	public static final Setting WATER_CURRENT = new Setting(Kind.DIVING, WATER, "current_speed", 20, 1, 60);
+
 	private static final String ANGLERFISH = "anglerfish";
 	public static final Setting ANGLERFISH_HEALTH = new Setting(ANGLERFISH, "health", 16, 1, 1000);
 	/** About 7 hearts through full Kelp gear: one snap leaves a healthy player alive, and a second one does not. */

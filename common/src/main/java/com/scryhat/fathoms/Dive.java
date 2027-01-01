@@ -110,7 +110,9 @@ public final class Dive {
 
 	private void cold(ServerPlayer player) {
 		boolean deep = Depths.isOcean(player.level()) && Depths.depth(player) > Depths.SHALLOWS;
-		if (deep && Depths.isDiving(player)) {
+		boolean carried = deep && Currents.isIn(player);
+		// A warm current keeps the cold from building, but only a fire takes it away.
+		if (deep && !carried && Depths.isDiving(player)) {
 			DivingSuit metal = DivingSuit.holding(player);
 			float warmth = metal != null ? DivingSuit.WARMTH : DivingPiece.warmth(player);
 			float colder = cold + coldness(Depths.depth(player)) * (1 - warmth) / Setting.WATER_COLD.ticks();

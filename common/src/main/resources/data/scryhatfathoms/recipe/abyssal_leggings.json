@@ -1,0 +1,9 @@
+{
+	"type": "minecraft:smithing_transform",
+	"template": "scryhatfathoms:leviathan_scale",
+	"base": "scryhatfathoms:deepglow_leggings",
+	"addition": "scryhatfathoms:leviathan_scale",
+	"result": {
+		"id": "scryhatfathoms:abyssal_leggings"
+	}
+}

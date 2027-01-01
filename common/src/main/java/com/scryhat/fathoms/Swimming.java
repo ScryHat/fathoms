@@ -1,5 +1,6 @@
 package com.scryhat.fathoms;
 
+import com.scryhat.fathoms.Setting.SetSettings;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 
@@ -20,7 +21,7 @@ public final class Swimming {
 		if (!player.isInWater() || DivingSuit.isHeavy(player)) {
 			return 1;
 		}
-		float hunger = DivingPiece.LEGGINGS.isWornBy(player) ? 1 - Setting.KELP_HUNGER.part() : 1;
+		float hunger = 1 - DivingPiece.LEGGINGS.bonus(player, SetSettings::hunger);
 		return Depths.isOcean(player.level()) ? hunger * BLOCKS_PER_HUNGER / (float) Setting.WATER_HUNGER.get() : hunger;
 	}
 
@@ -29,7 +30,7 @@ public final class Swimming {
 		if (!(entity instanceof Player)) {
 			return 1;
 		}
-		float speed = DivingPiece.FLIPPERS.isWornBy(entity) ? 1 + Setting.KELP_SWIMMING.part() : 1;
+		float speed = 1 + DivingPiece.FLIPPERS.bonus(entity, SetSettings::swimming);
 		return speed * cold(entity);
 	}
 

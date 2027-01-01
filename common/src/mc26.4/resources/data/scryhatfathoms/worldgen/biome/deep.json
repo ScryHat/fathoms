@@ -74,7 +74,9 @@
 	"features": [
 		[],
 		[],
-		[],
+		[
+			"scryhatfathoms:currents"
+		],
 		[],
 		[],
 		[],
@@ -107,9 +109,7 @@
 		],
 		[],
 		[],
-		[
-			"scryhatfathoms:vent_twilight"
-		],
+		[],
 		[
 			"scryhatfathoms:ceiling"
 		]

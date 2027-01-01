@@ -27,23 +27,27 @@ blocks down, and trenches about 1,000. The light runs out on the way down.
 | Deep | 300 to 600 |
 | Trench | 600 to 1,000 |
 
-Kelp gear reaches the end of the Twilight. The metal diving suits reach the bottom.
+Kelp gear reaches the end of the Twilight, and later sets go further. Warm currents are the fast way down and back up.
 
 ### Tuning
 Operators can change the numbers while playing. `/fathoms diving kelp` and `/fathoms diving water` show them,
 `/fathoms diving kelp tank 90` changes one, and `reset` in place of a number or setting brings back what is usual. They are kept in
 `config/scryhatfathoms-diving.json`. The text on the items keeps showing the usual numbers.
 
+| Setting | `kelp` | `sharkskin` | `deepglow` | `abyssal` | |
+|---|---|---|---|---|---|
+| `depth` | 300 | 500 | 800 | 1000 | Blocks down that a full set holds |
+| `tank` | 75 | 140 | 185 | 225 | Seconds of air in the suit, besides the 15 that everyone has |
+| `air_saved` | 25 | 35 | 45 | 50 | Percent of the air that the mask saves |
+| `hunger_saved` | 10 | 20 | 30 | 40 | Percent of the hunger from swimming that the leggings save |
+| `swim_speed` | 20 | 30 | 40 | 50 | Percent faster swimming with flippers |
+| `warmth` | 5 | 13 | 16 | 19 | Percent of the cold that each piece keeps out |
+
 | Setting | Usual | |
 |---|---|---|
-| `kelp depth` | 300 | Blocks down that a full set holds |
-| `kelp tank` | 75 | Seconds of air in the suit, besides the 15 that everyone has |
-| `kelp air_saved` | 25 | Percent of the air that the mask saves |
-| `kelp hunger_saved` | 10 | Percent of the hunger from swimming that the leggings save |
-| `kelp swim_speed` | 20 | Percent faster swimming with flippers |
-| `kelp warmth` | 5 | Percent of the cold that each piece keeps out |
 | `water blocks_per_hunger` | 50 | Blocks of swimming for half a drumstick |
 | `water cold_after` | 120 | Seconds until someone without gear is fully cold, where the cold starts |
+| `water current_speed` | 20 | Blocks per second that a warm current carries players |
 
 The metal suits are `copper_suit`, `iron_suit`, `diamond_suit` and `netherite_suit`:
 
@@ -56,7 +60,7 @@ The metal suits are `copper_suit`, `iron_suit`, `diamond_suit` and `netherite_su
 | `sink_speed`, `rise_speed` | 5.5 | 5.5 | 5.5 | 5.5 | Blocks per second |
 | `land_speed` | 60 | 60 | 60 | 60 | Percent of the usual walking speed |
 
-On a dedicated server, a changed `swim_speed` doesn't reach the players, and with a changed `tank` their bubbles are off.
+On a dedicated server, a changed `swim_speed` or `current_speed` doesn't reach the players, and with a changed `tank` their bubbles are off.
 
 ## Creatures
 | Creature | Where | |
@@ -84,18 +88,31 @@ it comes out of its wall), and the Snatcher has `grip` (how long it holds on), `
 `drag` (how fast it pulls you down). They are kept in `config/scryhatfathoms-creatures.json`.
 
 ## Diving
-- **Pressure** hurts after 5 seconds in water deeper than you can go: 140 blocks, or
-  300 in a full Kelp set. The weakest of the four pieces counts, so with a gap in the set it is 140.
-  It stops while your head is in air.
+- **Pressure** hurts after 5 seconds in water deeper than you can go: 140 blocks, or more in a full set of swimming gear. The
+  weakest of the four pieces counts, so with a gap in the set it is 140. It stops while your head is in air.
 - **Cold** builds in water below 140 blocks, and faster the deeper you are. Air stops it from building. A fire or something
   else hot within 3 blocks takes it away while you are out of the water. In the Shallows it fades slowly.
-- **Kelp gear** is crafted from leather armor and dried kelp (and glass for the mask), and is worn instead of armor. Each
-  piece slows cold by 5%. All but the depth and the warmth also work in the Overworld.
-  - **Mask**: uses 25% less air.
-  - **Suit**: a tank with 75 more seconds of air, and the most armor. The bubbles on the screen show tank and lungs together, and
-    both refill in air and in bubble vents. With the mask that makes 2 minutes instead of the usual 15.
-  - **Leggings**: swimming costs 10% less hunger.
-  - **Flippers**: 20% faster swimming, slower walking.
+- **Warm currents** are bubble columns. They come in pairs below the Shallows, three blocks wide: one over magma carries you
+  down, and one over soul sand carries you up, 20 blocks per second each. They let go 4 blocks above the magma. In one, cold
+  doesn't build and your breath refills, but pressure still counts. Columns that you build in this ocean do the same.
+- **Swimming gear** is worn instead of armor. Everything but the depth and the warmth also works in the Overworld. The table under
+  Tuning has the numbers of each set.
+  - **Mask**: uses less air.
+  - **Suit**: a tank with more air, and the most armor. The bubbles on the screen show tank and lungs together, and both refill in
+    air and in bubbles. With the mask of its set that makes 2, 4, 6 or 8 minutes instead of the usual 15 seconds.
+  - **Leggings**: swimming costs less hunger.
+  - **Flippers**: faster swimming, slower walking.
+
+| Set | Holds to | Made from |
+|---|---|---|
+| Kelp | 300 | Leather armor and dried kelp, and glass for the mask, at a crafting table |
+| Sharkskin | 500 | A Kelp piece and 2 Shark Skin from Tiger Sharks |
+| Deepglow | 800 | A Sharkskin piece, a Snatcher Hide and an Anglerfish Lure |
+| Abyssal | 1,000 | A Deepglow piece and 2 Leviathan Scales |
+
+The better three are made at a smithing table, so enchantments stay. Put the piece in the middle and one material on each side of it.
+For Deepglow the lure goes first.
+
 - **Metal diving suits** in copper, iron, diamond and netherite go to any depth, and work only as a full set.
   - **The shield**: the four pieces share one durability bar. Below 140 blocks the pressure wears it down, faster the deeper you
     are, and bites hit it instead of you. It creaks at 50%, its window cracks at 25% and it leaks at 10%. An empty one floods:
@@ -127,7 +144,7 @@ Needs JDK 25. `-Pminecraft=<version>` picks the Minecraft version.
   game. They follow https://blockbench.net/wiki/guides/minecraft-style-guide/.
 - `python3 scripts/gear.py` writes the parts of the gear that stand out from the body, and their textures.
 - `./gradlew build` builds the jars, `:fabric:runGametest` tests terrain and portals, `:fabric:runClientGametest` plays a
-  whole dive and takes screenshots. With the environment variable `FATHOMS_LOOK=suit` it dives in a copper suit, with `gear` it takes pictures of the gear. With `1` it only takes pictures of each layer and
+  whole dive and takes screenshots. With the environment variable `FATHOMS_LOOK=suit` it dives in a copper suit, with `current` it checks the swimming sets and rides the currents, with `gear` it takes pictures of the gear. With `1` it only takes pictures of each layer and
   tests the lanterns, and with `FATHOMS_LOOK=lantern` only the lanterns,
   and with `FATHOMS_LOOK=trench` only how bright they are in the Trench. For the creatures, `creatures` takes pictures,
   `creature-hunt-sharks` and `creature-hunt-others` have them hunt a player, and `creature-spawns` counts how many spawn.

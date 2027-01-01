@@ -140,7 +140,7 @@ public class CreatureHuntTest implements FabricClientGameTest {
 		context.waitTicks(80);
 		server.runOnServer(s -> {
 			// Or the pressure would hide the bites.
-			Setting.KELP_DEPTH.set(1100);
+			Setting.KELP.depth().set(1100);
 			ServerLevel level = s.getLevel(Fathoms.OCEAN);
 			level.getEntities(EntityTypeTest.forClass(Mob.class), mob -> true).forEach(Entity::discard);
 			GiantEel eel = Creatures.giantEel.create(level, EntitySpawnReason.COMMAND);
