@@ -287,11 +287,12 @@ def biomes():
                 "allowed_placement": {"type": "minecraft:matching_blocks", "blocks": "minecraft:water"},
                 "layers": [{"height": 1, "provider": {"id": f"minecraft:{block}"}},
                            {"height": 1000, "provider": {"id": "minecraft:bubble_column", "properties": {"drag": drag}}}]},
-            # Often enough to hit all nine.
-            "placement": [{"type": "minecraft:count", "count": 80},
-                          {"type": "minecraft:offset", "x": across(side), "y": 0, "z": across(0)}, floor, in_water]})
-    write(f"{ID}/worldgen/feature/currents.json", {"type": "minecraft:sequence", "features": ways})
-    placed("currents", mod("currents"), {"type": "minecraft:rarity_filter", "chance": 24}, *here, in_water, rooted)
+            "placement": [{"type": "minecraft:offset", "x": across(side), "y": 0, "z": across(0)}, floor, in_water]})
+    write(f"{ID}/worldgen/feature/currents.json", {
+        "type": "minecraft:random_boolean_selector", "feature_true": ways[0], "feature_false": ways[1]})
+    # Often enough to hit all nine blocks of both.
+    placed("currents", mod("currents"), {"type": "minecraft:rarity_filter", "chance": 24}, *here, in_water, rooted,
+           {"type": "minecraft:count", "count": 160})
 
 
 # ---------------------------------------------------------------- ruins

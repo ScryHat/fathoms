@@ -1,125 +1,115 @@
 {
-	"type": "minecraft:sequence",
+	"type": "minecraft:random_boolean_selector",
 	"config": {
-		"features": [
-			{
-				"feature": {
-					"type": "minecraft:block_column",
-					"direction": "up",
-					"prioritize_tip": false,
-					"allowed_placement": {
-						"type": "minecraft:matching_blocks",
-						"blocks": "minecraft:water"
-					},
-					"layers": [
-						{
-							"height": 1,
-							"provider": {
-								"id": "minecraft:magma_block"
-							}
-						},
-						{
-							"height": 1000,
-							"provider": {
-								"id": "minecraft:bubble_column",
-								"properties": {
-									"drag": "true"
-								}
-							}
-						}
-					]
+		"feature_true": {
+			"feature": {
+				"type": "minecraft:block_column",
+				"direction": "up",
+				"prioritize_tip": false,
+				"allowed_placement": {
+					"type": "minecraft:matching_blocks",
+					"blocks": "minecraft:water"
 				},
-				"placement": [
+				"layers": [
 					{
-						"type": "minecraft:count",
-						"count": 80
-					},
-					{
-						"type": "minecraft:offset",
-						"x": {
-							"type": "minecraft:uniform",
-							"min_inclusive": -5,
-							"max_inclusive": -3
-						},
-						"y": 0,
-						"z": {
-							"type": "minecraft:uniform",
-							"min_inclusive": -1,
-							"max_inclusive": 1
+						"height": 1,
+						"provider": {
+							"id": "minecraft:magma_block"
 						}
 					},
 					{
-						"type": "minecraft:heightmap",
-						"heightmap": "OCEAN_FLOOR"
-					},
-					{
-						"type": "minecraft:block_predicate_filter",
-						"predicate": {
-							"type": "minecraft:matching_blocks",
-							"blocks": "minecraft:water"
+						"height": 1000,
+						"provider": {
+							"id": "minecraft:bubble_column",
+							"properties": {
+								"drag": "true"
+							}
 						}
 					}
 				]
 			},
-			{
-				"feature": {
-					"type": "minecraft:block_column",
-					"direction": "up",
-					"prioritize_tip": false,
-					"allowed_placement": {
+			"placement": [
+				{
+					"type": "minecraft:offset",
+					"x": {
+						"type": "minecraft:uniform",
+						"min_inclusive": -5,
+						"max_inclusive": -3
+					},
+					"y": 0,
+					"z": {
+						"type": "minecraft:uniform",
+						"min_inclusive": -1,
+						"max_inclusive": 1
+					}
+				},
+				{
+					"type": "minecraft:heightmap",
+					"heightmap": "OCEAN_FLOOR"
+				},
+				{
+					"type": "minecraft:block_predicate_filter",
+					"predicate": {
 						"type": "minecraft:matching_blocks",
 						"blocks": "minecraft:water"
-					},
-					"layers": [
-						{
-							"height": 1,
-							"provider": {
-								"id": "minecraft:soul_sand"
-							}
-						},
-						{
-							"height": 1000,
-							"provider": {
-								"id": "minecraft:bubble_column",
-								"properties": {
-									"drag": "false"
-								}
-							}
-						}
-					]
+					}
+				}
+			]
+		},
+		"feature_false": {
+			"feature": {
+				"type": "minecraft:block_column",
+				"direction": "up",
+				"prioritize_tip": false,
+				"allowed_placement": {
+					"type": "minecraft:matching_blocks",
+					"blocks": "minecraft:water"
 				},
-				"placement": [
+				"layers": [
 					{
-						"type": "minecraft:count",
-						"count": 80
-					},
-					{
-						"type": "minecraft:offset",
-						"x": {
-							"type": "minecraft:uniform",
-							"min_inclusive": 3,
-							"max_inclusive": 5
-						},
-						"y": 0,
-						"z": {
-							"type": "minecraft:uniform",
-							"min_inclusive": -1,
-							"max_inclusive": 1
+						"height": 1,
+						"provider": {
+							"id": "minecraft:soul_sand"
 						}
 					},
 					{
-						"type": "minecraft:heightmap",
-						"heightmap": "OCEAN_FLOOR"
-					},
-					{
-						"type": "minecraft:block_predicate_filter",
-						"predicate": {
-							"type": "minecraft:matching_blocks",
-							"blocks": "minecraft:water"
+						"height": 1000,
+						"provider": {
+							"id": "minecraft:bubble_column",
+							"properties": {
+								"drag": "false"
+							}
 						}
 					}
 				]
-			}
-		]
+			},
+			"placement": [
+				{
+					"type": "minecraft:offset",
+					"x": {
+						"type": "minecraft:uniform",
+						"min_inclusive": 3,
+						"max_inclusive": 5
+					},
+					"y": 0,
+					"z": {
+						"type": "minecraft:uniform",
+						"min_inclusive": -1,
+						"max_inclusive": 1
+					}
+				},
+				{
+					"type": "minecraft:heightmap",
+					"heightmap": "OCEAN_FLOOR"
+				},
+				{
+					"type": "minecraft:block_predicate_filter",
+					"predicate": {
+						"type": "minecraft:matching_blocks",
+						"blocks": "minecraft:water"
+					}
+				}
+			]
+		}
 	}
 }
