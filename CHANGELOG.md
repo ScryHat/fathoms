@@ -9,6 +9,12 @@
 - Kelp gear stands out from the body: a tank on the back, a mask, and longer flippers.
 - `/fathoms diving` also changes the numbers of the suits.
 
+## 0.8.0
+- New creature: the Leviathan, about 35 blocks long, rare in the Trench. It cruises in the dark. When it notices you, the lights along
+  its sides come on from head to tail, and then it charges, much faster than anybody swims. Hide where it doesn't fit, and it gives up
+  after a while. A lantern in your hand draws it in from far away.
+- Fixed a crash when a Snatcher came into sight.
+
 ## 0.7.0
 - New creature: the Giant Eel, about 10 blocks long, lives in the rock walls of the Trench. It watches who swims by with only its
   head outside, darts out up to 12 blocks to bite, and goes back into the rock.

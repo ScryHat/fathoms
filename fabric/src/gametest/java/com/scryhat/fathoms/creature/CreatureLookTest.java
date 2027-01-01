@@ -16,6 +16,7 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.entity.EntityTypeTest;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
@@ -40,6 +41,10 @@ public class CreatureLookTest implements FabricClientGameTest {
 				}
 				return;
 			}
+			if ("leviathan".equals(System.getenv("FATHOMS_CREATURE"))) {
+				leviathan(context, server);
+				return;
+			}
 			if ("giant_eel".equals(System.getenv("FATHOMS_CREATURE"))) {
 				eel(context, server);
 				return;
@@ -60,6 +65,73 @@ public class CreatureLookTest implements FabricClientGameTest {
 			pictures(context, server, Creatures.whaleShark, "whale-shark", 190, 2.3);
 			pictures(context, server, Creatures.snatcher, "snatcher", 330, 1);
 		}
+	}
+
+	/** Bright first, to see every detail, and then its lights in the dark. */
+	private static void leviathan(ClientGameTestContext context, TestServerContext server) {
+		Vec3 head = bend(context, server, 200);
+		server.runCommand("effect give @a minecraft:night_vision infinite 0 true");
+		picture(context, server, "leviathan-dark", head.add(-7, 4, -17), head.add(8, 0, 0));
+		leviathan(server, head, 90, SeaHunter.NOTICING, 1);
+		context.waitTicks(40);
+		picture(context, server, "leviathan-lit", head.add(-7, 4, -17), head.add(8, 0, 0));
+		leviathan(server, head, 90, SeaHunter.STRIKING, 1);
+		context.waitTicks(10);
+		picture(context, server, "leviathan-mouth", head.add(-9, -0.5, -4), head.add(0, 1, 0));
+		server.runCommand("effect clear @a");
+		context.runOnClient(client -> client.options.gamma().set(0.5));
+		head = bend(context, server, 650);
+		for (int i = 0; i <= 3; i++) {
+			leviathan(server, head, 90, i == 0 ? SeaHunter.CALM : SeaHunter.NOTICING, i / 3F);
+			context.waitTicks(20);
+			picture(context, server, "leviathan-night-" + i, head.add(-7, 2, -17), head.add(8, 0, 0));
+		}
+		picture(context, server, "leviathan-night-far", head.add(-10, 2, -26), head.add(5, 0, 0));
+		leviathan(server, head, 90, SeaHunter.STRIKING, 1);
+		context.waitTicks(10);
+		picture(context, server, "leviathan-night-mouth", head.add(-10, -1, -3), head.add(0, 1, 0));
+	}
+
+	/** It swims a quarter of a circle and then straight on. Says where its head is. */
+	private static Vec3 bend(ClientGameTestContext context, TestServerContext server, int depth) {
+		Vec3 at = server.computeOnServer(s -> {
+			ServerLevel level = s.getLevel(Fathoms.OCEAN);
+			for (int i = 0; i < 6000; i++) {
+				BlockPos pos = new BlockPos(i % 80 * 16 - 640, level.getSeaLevel() - depth, i / 80 * 16 - 640);
+				boolean free = true;
+				for (int k = 0; k < 45 && free; k++) {
+					BlockPos part = pos.offset((k % 3 - 1) * 20, (k / 9 - 2) * 6, (k / 3 % 3 - 1) * 20);
+					free = level.getBlockState(part).is(Blocks.WATER);
+				}
+				if (free) {
+					return Vec3.atCenterOf(pos);
+				}
+			}
+			throw new AssertionError("No room " + depth + " deep");
+		});
+		move(context, server, at.add(0, 3, -10));
+		pose(server, Creatures.leviathan, at.add(18, 0, -18), 0, SeaHunter.CALM);
+		context.waitTicks(5);
+		Vec3 to = at;
+		for (int i = 0; i < 70; i++) {
+			double angle = Math.min(i, 30) * Math.PI / 60;
+			double on = Math.max(0, i - 30) * 0.6;
+			to = at.add(6 + 12 * Math.cos(angle) - on, 0, -12 + 12 * Math.sin(angle));
+			leviathan(server, to, (float) Math.toDegrees(angle), SeaHunter.CALM, 0);
+			context.waitTick();
+		}
+		context.waitTicks(5);
+		return to;
+	}
+
+	private static void leviathan(TestServerContext server, Vec3 at, float yaw, int mood, float lit) {
+		server.runOnServer(s -> {
+			Leviathan leviathan = s.getLevel(Fathoms.OCEAN).getEntities(Creatures.leviathan, hunter -> true).getFirst();
+			leviathan.setPos(at);
+			leviathan.face(yaw, 0);
+			leviathan.setMood(mood);
+			leviathan.setLit(lit);
+		});
 	}
 
 	/** It swims around a bend, to see its whole body. */
@@ -160,6 +232,7 @@ public class CreatureLookTest implements FabricClientGameTest {
 	private static void add(ServerLevel level, EntityType<? extends SeaHunter> type, Vec3 at, float yaw, int mood) {
 		SeaHunter hunter = type.create(level, EntitySpawnReason.COMMAND);
 		hunter.setNoAi(true);
+		hunter.setPersistenceRequired();
 		hunter.setNoGravity(true);
 		hunter.setPos(at.x, at.y, at.z);
 		hunter.face(yaw, 0);

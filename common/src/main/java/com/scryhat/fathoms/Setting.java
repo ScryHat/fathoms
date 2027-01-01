@@ -80,6 +80,18 @@ public final class Setting {
 	public static final Setting GIANT_EEL_REACH = new Setting(GIANT_EEL, "reach", 12, 0, 64);
 	public static final Setting GIANT_EEL_SPAWNING = new Setting(GIANT_EEL, "spawning", 50, 0, 100);
 
+	private static final String LEVIATHAN = "leviathan";
+	public static final Setting LEVIATHAN_HEALTH = new Setting(LEVIATHAN, "health", 200, 1, 1000);
+	public static final Setting LEVIATHAN_DAMAGE = new Setting(LEVIATHAN, "damage", 16, 0, 100);
+	/** When it charges. Flippers make players about 6.7 blocks per second fast. */
+	public static final Setting LEVIATHAN_SPEED = new Setting(LEVIATHAN, "speed", 18, 1, 30);
+	/** How far away it notices players, in blocks, and players who hold a lantern. */
+	public static final Setting LEVIATHAN_RANGE = new Setting(LEVIATHAN, "range", 28, 0, 64);
+	public static final Setting LEVIATHAN_LANTERN = new Setting(LEVIATHAN, "lantern", 56, 0, 128);
+	/** How many seconds its lights take to come on, before it charges. */
+	public static final Setting LEVIATHAN_WARNING = new Setting(LEVIATHAN, "warning", 3, 0, 60);
+	public static final Setting LEVIATHAN_SPAWNING = new Setting(LEVIATHAN, "spawning", 50, 0, 100);
+
 	private static final String KELP = "kelp";
 	/** How many blocks down a full set holds. */
 	public static final Setting KELP_DEPTH = new Setting(Kind.DIVING, KELP, "depth", 300, 140, 1100);

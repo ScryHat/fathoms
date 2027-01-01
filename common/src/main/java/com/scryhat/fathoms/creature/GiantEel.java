@@ -261,8 +261,8 @@ public class GiantEel extends SeaHunter {
 			float yaw = (float) Math.toDegrees(Math.atan2(way.z, way.x)) - 90;
 			float off = Math.clamp(Mth.wrapDegrees(yaw - out.toYRot()), -75, 75);
 			float pitch = (float) -Math.toDegrees(Math.atan2(way.y, way.horizontalDistance()));
-			face(Mth.approachDegrees(getYRot(), out.toYRot() + off, 6),
-					Mth.approachDegrees(getXRot(), Math.clamp(pitch, -50, 50), 5));
+			face(turn(getYRot(), out.toYRot() + off, 6),
+					turn(getXRot(), Math.clamp(pitch, -50, 50), 5));
 		}
 		double reach = home == null ? 8 : Setting.GIANT_EEL_REACH.get() - 2;
 		if (moodTicks > 25 && prey.isInWater() && center().distanceTo(at) < reach && hasLineOfSight(prey) && isFacing(at)) {

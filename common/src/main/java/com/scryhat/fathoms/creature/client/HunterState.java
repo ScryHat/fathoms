@@ -7,6 +7,9 @@ public class HunterState extends LivingEntityRenderState {
 	float stroke;
 	float strike;
 	float hold;
+	/** For the leviathan: how many of its parts are lit. */
+	float lit;
+	float inSight;
 	/** For the long ones: how far each part turns from the one before, in radians. */
 	float[] bendYaw = {};
 	float[] bendPitch = {};

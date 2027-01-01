@@ -238,7 +238,7 @@ def biomes():
     }, [mod("vent_twilight")])
     biome("trench", "#0a1a44", "#01040a", 32.0, "#070b10", {
         "monster": [spawn(mod("snatcher"), 12, 1, 1), spawn(mod("anglerfish"), 12, 1, 1), spawn(mod("great_white_shark"), 2, 1, 1),
-                    spawn(mod("giant_eel"), 30, 1, 1)],
+                    spawn(mod("giant_eel"), 30, 1, 1), spawn(mod("leviathan"), 3, 1, 1)],
         "underground_water_creature": [spawn("glow_squid", 10, 1, 2)],
     }, [])
     write(f"{ID}/worldgen/feature/ceiling.json", {"type": "minecraft:fill_layer", "height": SEA_LEVEL - MIN_Y,
@@ -545,7 +545,8 @@ def loot():
 # ---------------------------------------------------------------- rules and looks
 
 CREATURES = {"reef_shark": "Reef Shark", "tiger_shark": "Tiger Shark", "great_white_shark": "Great White Shark", "whale_shark": "Whale Shark",
-             "snatcher": "Snatcher", "anglerfish": "Anglerfish", "giant_eel": "Giant Eel"}
+             "snatcher": "Snatcher", "anglerfish": "Anglerfish", "giant_eel": "Giant Eel",
+             "leviathan": "Leviathan"}
 
 
 def rules():
@@ -707,7 +708,8 @@ def creatures():
         write(f"minecraft/tags/entity_type/{tag}.json", {"values": [mod(name) for name in CREATURES]})
     for name, drop, most in (("reef_shark", "minecraft:bone", 1), ("tiger_shark", "minecraft:bone", 2), ("great_white_shark", "minecraft:bone", 5),
                              ("whale_shark", "minecraft:bone", 4), ("snatcher", "minecraft:ink_sac", 3),
-                             ("anglerfish", "minecraft:prismarine_crystals", 2), ("giant_eel", "minecraft:leather", 3)):
+                             ("anglerfish", "minecraft:prismarine_crystals", 2), ("giant_eel", "minecraft:leather", 3),
+                             ("leviathan", "minecraft:nautilus_shell", 5)):
         drops = [(drop, most)] + ([(mod("shark_skin"), 2)] if name == "tiger_shark" else [])
         write(f"{ID}/loot_table/entities/{name}.json", {"type": "minecraft:entity", "random_sequence": mod(f"entities/{name}"), "pools": [
             {"rolls": 1, "entries": [{"type": "minecraft:item", "name": drop, "modifier": [

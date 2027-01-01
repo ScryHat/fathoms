@@ -43,6 +43,11 @@
 							"type": "scryhatfathoms:giant_eel",
 							"weight": 30,
 							"count": 1
+						},
+						{
+							"type": "scryhatfathoms:leviathan",
+							"weight": 3,
+							"count": 1
 						}
 					],
 					"underground_water_creature": [
