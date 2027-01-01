@@ -16,7 +16,8 @@ public final class Swimming {
 
 	/** For the mixin: what to multiply the hunger from moving with. */
 	public static float hunger(Player player) {
-		if (!player.isInWater()) {
+		// In a metal suit nobody swims.
+		if (!player.isInWater() || DivingSuit.isHeavy(player)) {
 			return 1;
 		}
 		float hunger = DivingPiece.LEGGINGS.isWornBy(player) ? 1 - Setting.KELP_HUNGER.part() : 1;
@@ -29,6 +30,11 @@ public final class Swimming {
 			return 1;
 		}
 		float speed = DivingPiece.FLIPPERS.isWornBy(entity) ? 1 + Setting.KELP_SWIMMING.part() : 1;
-		return Depths.isOcean(entity.level()) ? speed * (1 - COLD * entity.getPercentFrozen()) : speed;
+		return speed * cold(entity);
+	}
+
+	/** What the cold leaves of someone's speed. */
+	static float cold(LivingEntity entity) {
+		return Depths.isOcean(entity.level()) ? 1 - COLD * entity.getPercentFrozen() : 1;
 	}
 }

@@ -586,7 +586,8 @@ def rules():
         asset(f"models/item/{name}", {"parent": "minecraft:item/generated", "textures": {"layer0": mod(f"item/{name}")}})
     for piece, (tag, leather, pattern) in pieces.items():
         name = f"kelp_{piece}"
-        write(f"minecraft/tags/item/{tag}.json", {"values": [mod(name)]})
+        worn = {"mask": "helmet", "flippers": "boots"}.get(piece, piece)
+        write(f"minecraft/tags/item/{tag}.json", {"values": [mod(name)] + [mod(f"{metal}_diving_{worn}") for metal in SUITS]})
         key = {"K": "minecraft:dried_kelp", "L": f"minecraft:{leather}"} | ({"G": "minecraft:glass"} if piece == "mask" else {})
         write(f"{ID}/recipe/{name}.json", {"type": "minecraft:crafting_shaped", "category": "equipment", "group": "kelp_gear",
                                            "key": key, "pattern": pattern, "result": {"id": mod(name)}})
@@ -598,6 +599,9 @@ def rules():
             "requirements": [["has_the_recipe", "has_kelp"]], "rewards": {"recipes": [mod(name)]}})
         asset(f"items/{name}", {"model": {"type": "minecraft:model", "model": mod(f"item/{name}")}})
         asset(f"models/item/{name}", {"parent": "minecraft:item/generated", "textures": {"layer0": mod(f"item/{name}")}})
+    suits()
+    asset("items/shark_skin", {"model": {"type": "minecraft:model", "model": mod("item/shark_skin")}})
+    asset("models/item/shark_skin", {"parent": "minecraft:item/generated", "textures": {"layer0": mod("item/shark_skin")}})
     asset("equipment/kelp", {"layers": {"humanoid": [{"texture": mod("kelp")}], "humanoid_leggings": [{"texture": mod("kelp")}]}})
     asset("blockstates/portal", {"variants": {f"axis={axis}": {"model": mod(f"block/portal_{axis}")} for axis in "xz"}})
     for axis, low, high, faces in (("x", [0, 0, 6], [16, 16, 10], ("north", "south")), ("z", [6, 0, 0], [10, 16, 16], ("east", "west"))):
@@ -616,6 +620,21 @@ def rules():
         "item.scryhatfathoms.kelp_suit": "Kelp Suit",
         "item.scryhatfathoms.kelp_leggings": "Kelp Leggings",
         "item.scryhatfathoms.kelp_flippers": "Kelp Flippers",
+        "item.scryhatfathoms.shark_skin": "Shark Skin",
+        **{f"item.scryhatfathoms.{metal}_diving_{piece}": f"{title} Diving {piece.title()}" for metal, (title, *_) in SUITS.items()
+           for piece in ("helmet", "suit", "leggings", "boots")},
+        "item.scryhatfathoms.gear.suit.depth": "Holds at any depth until it wears out",
+        "item.scryhatfathoms.gear.suit.set": "Only works as a full set, and wears down as one",
+        "item.scryhatfathoms.gear.suit.tank": "Tank with %s minutes of air",
+        "item.scryhatfathoms.gear.suit.coal": "Burns coal from your inventory against the cold",
+        "item.scryhatfathoms.gear.suit.heavy": "Too heavy to swim. Hold jump to rise",
+        "message.scryhatfathoms.suit.creaking": "Your suit creaks. Half of it is worn down",
+        "message.scryhatfathoms.suit.cracked": "The window of your suit cracks!",
+        "message.scryhatfathoms.suit.leaking": "Water is leaking into your suit!",
+        "message.scryhatfathoms.suit.flooded": "Your suit is flooded!",
+        "message.scryhatfathoms.suit.coal": "No coal left. Your suit is getting cold",
+        "message.scryhatfathoms.suit.repair": "You can only repair your suit in air",
+        "message.scryhatfathoms.suit.riptide": "Your suit is too heavy for Riptide",
         "item.scryhatfathoms.diving_lantern": "Diving Lantern",
         "item.scryhatfathoms.bullseye_lantern": "Bullseye Lantern",
         "item.scryhatfathoms.gear.light": "Lights up the water around you",
@@ -646,6 +665,41 @@ def rules():
     })
 
 
+# The metal suits: what to call them, the block to make them from and the ingot to repair them with.
+SUITS = {"copper": ("Copper", "minecraft:copper_block", "minecraft:copper_ingot"), "iron": ("Iron", "minecraft:iron_block", "minecraft:iron_ingot"),
+         # These two are made from the suit before them.
+         "diamond": ("Diamond", None, "minecraft:diamond"), "netherite": ("Netherite", None, "minecraft:netherite_ingot")}
+
+
+def suits():
+    for metal, (_, block, ingot) in SUITS.items():
+        write(f"{ID}/tags/item/repairs_{metal}_diving_suit.json", {"values": [ingot]})
+        patterns = {"helmet": ["MMM", "MGM", " S "], "suit": ["M M", "MSM", "MMM"], "leggings": ["MMM", "MSM", "M M"], "boots": ["MSM", "M M"]}
+        for piece, pattern in patterns.items():
+            name = f"{metal}_diving_{piece}"
+            recipe = {"type": "minecraft:crafting_shaped", "category": "equipment", "group": f"{metal}_diving_suit", "pattern": pattern,
+                      "key": {"M": block, "S": mod("shark_skin")} | ({"G": "minecraft:glass"} if piece == "helmet" else {})}
+            part = mod("shark_skin")
+            if metal == "diamond":
+                part = mod(f"iron_diving_{piece}")
+                recipe |= {"pattern": [" D ", "DID", " D "], "key": {"D": ingot, "I": part}}
+            elif metal == "netherite":
+                part = mod(f"diamond_diving_{piece}")
+                recipe = {"type": "minecraft:smithing_transform", "template": "minecraft:netherite_upgrade_smithing_template", "base": part,
+                          "addition": ingot}
+            write(f"{ID}/recipe/{name}.json", recipe | {"result": {"id": mod(name)}})
+            write(f"{ID}/advancement/recipes/{name}.json", {
+                "parent": "minecraft:recipes/root",
+                "criteria": {"has_part": {"trigger": "minecraft:inventory_changed",
+                                          "conditions": {"items": [{"items": part}]}},
+                             "has_the_recipe": {"trigger": "minecraft:recipe_unlocked", "conditions": {"recipes": mod(name)}}},
+                "requirements": [["has_the_recipe", "has_part"]], "rewards": {"recipes": [mod(name)]}})
+            asset(f"items/{name}", {"model": {"type": "minecraft:model", "model": mod(f"item/{name}")}})
+            asset(f"models/item/{name}", {"parent": "minecraft:item/generated", "textures": {"layer0": mod(f"item/{name}")}})
+        layer = [{"texture": mod(f"{metal}_diving_suit")}]
+        asset(f"equipment/{metal}_diving_suit", {"layers": {"humanoid": layer, "humanoid_leggings": layer}})
+
+
 def creatures():
     """Their shapes and textures are in scripts/creatures.py."""
     for tag in ("aquatic", "can_breathe_under_water"):
@@ -653,11 +707,12 @@ def creatures():
     for name, drop, most in (("reef_shark", "minecraft:bone", 1), ("tiger_shark", "minecraft:bone", 2), ("great_white_shark", "minecraft:bone", 5),
                              ("whale_shark", "minecraft:bone", 4), ("snatcher", "minecraft:ink_sac", 3),
                              ("anglerfish", "minecraft:prismarine_crystals", 2), ("giant_eel", "minecraft:leather", 3)):
+        drops = [(drop, most)] + ([(mod("shark_skin"), 2)] if name == "tiger_shark" else [])
         write(f"{ID}/loot_table/entities/{name}.json", {"type": "minecraft:entity", "random_sequence": mod(f"entities/{name}"), "pools": [
             {"rolls": 1, "entries": [{"type": "minecraft:item", "name": drop, "modifier": [
                 {"type": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 1, "max": most}},
                 {"type": "minecraft:enchanted_count_increase", "enchantment": "minecraft:looting",
-                 "count": {"type": "minecraft:uniform", "min": 0, "max": 1}}]}]}]})
+                 "count": {"type": "minecraft:uniform", "min": 0, "max": 1}}]}]} for drop, most in drops]})
         egg = f"{name}_spawn_egg"
         asset(f"items/{egg}", {"model": {"type": "minecraft:model", "model": mod(f"item/{egg}")}})
         asset(f"models/item/{egg}", {"parent": "minecraft:item/generated", "textures": {"layer0": mod(f"item/{egg}")}})

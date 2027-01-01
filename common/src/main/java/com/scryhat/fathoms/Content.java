@@ -1,5 +1,6 @@
 package com.scryhat.fathoms;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BiConsumer;
 import net.minecraft.core.component.DataComponents;
@@ -22,6 +23,8 @@ public final class Content {
 	public static Item suit;
 	public static Item leggings;
 	public static Item flippers;
+	/** From Tiger Sharks. It keeps water out. */
+	public static Item sharkSkin;
 	/** Lights the area around whoever holds it. */
 	public static Item lantern;
 	/** Lights what its holder looks at. */
@@ -47,6 +50,9 @@ public final class Content {
 		suit = register(registry, DivingPiece.SUIT);
 		leggings = register(registry, DivingPiece.LEGGINGS);
 		flippers = register(registry, DivingPiece.FLIPPERS);
+		DivingSuit.registerItems(registry);
+		sharkSkin = new Item(new Item.Properties().setId(ResourceKey.create(Registries.ITEM, Fathoms.id("shark_skin"))));
+		registry.accept(Fathoms.id("shark_skin"), sharkSkin);
 		lantern = lantern(registry, "diving_lantern", "light");
 		bullseye = lantern(registry, "bullseye_lantern", "beam", LanternLight.BEAM);
 	}
@@ -63,7 +69,10 @@ public final class Content {
 
 	/** In the order to show them in. */
 	public static List<Item> gear() {
-		return List.of(mask, suit, leggings, flippers, lantern, bullseye);
+		List<Item> gear = new ArrayList<>(List.of(mask, suit, leggings, flippers));
+		gear.addAll(DivingSuit.gear());
+		gear.addAll(List.of(lantern, bullseye, sharkSkin));
+		return gear;
 	}
 
 	private static Item register(BiConsumer<Identifier, Item> registry, DivingPiece piece) {

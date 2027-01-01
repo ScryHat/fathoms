@@ -1,0 +1,32 @@
+{
+	"parent": "minecraft:recipes/root",
+	"criteria": {
+		"has_part": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{
+						"items": "scryhatfathoms:iron_diving_helmet"
+					}
+				]
+			}
+		},
+		"has_the_recipe": {
+			"trigger": "minecraft:recipe_unlocked",
+			"conditions": {
+				"recipes": "scryhatfathoms:diamond_diving_helmet"
+			}
+		}
+	},
+	"requirements": [
+		[
+			"has_the_recipe",
+			"has_part"
+		]
+	],
+	"rewards": {
+		"recipes": [
+			"scryhatfathoms:diamond_diving_helmet"
+		]
+	}
+}

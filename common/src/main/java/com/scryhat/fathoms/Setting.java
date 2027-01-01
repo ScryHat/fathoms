@@ -93,6 +93,28 @@ public final class Setting {
 	public static final Setting KELP_SWIMMING = new Setting(Kind.DIVING, KELP, "swim_speed", 20, 0, 300);
 	/** How much of the cold each piece keeps out, in percent. */
 	public static final Setting KELP_WARMTH = new Setting(Kind.DIVING, KELP, "warmth", 5, 0, 20);
+
+	/** What every metal suit has. */
+	public record SuitSettings(Setting lasts, Setting air, Setting bite, Setting coal, Setting sink, Setting rise, Setting land) {
+	}
+
+	public static final SuitSettings COPPER_SUIT = suit("copper_suit", 5, 10);
+	public static final SuitSettings IRON_SUIT = suit("iron_suit", 10, 12);
+	public static final SuitSettings DIAMOND_SUIT = suit("diamond_suit", 20, 15);
+	public static final SuitSettings NETHERITE_SUIT = suit("netherite_suit", 40, 20);
+
+	/**
+	 * It lasts this many minutes at the bottom without bites, has air for this many, and each heart of damage that it takes costs as much
+	 * as this many seconds at the bottom. A piece of coal burns for this many seconds. The speeds are in blocks per second,
+	 * and the one on land in percent of the usual.
+	 */
+	private static SuitSettings suit(String name, double lasts, double air) {
+		return new SuitSettings(new Setting(Kind.DIVING, name, "lasts", lasts, 0.1, 1000), new Setting(Kind.DIVING, name, "air", air, 0.25, 100),
+				new Setting(Kind.DIVING, name, "bite", 10, 0, 1000), new Setting(Kind.DIVING, name, "coal", 60, 1, 10000),
+				new Setting(Kind.DIVING, name, "sink_speed", 5.5, 0.5, 30), new Setting(Kind.DIVING, name, "rise_speed", 5.5, 0.5, 30),
+				new Setting(Kind.DIVING, name, "land_speed", 60, 10, 100));
+	}
+
 	private static final String WATER = "water";
 	/** After how many blocks of swimming in this ocean half a drumstick is gone. In other water it is 400. */
 	public static final Setting WATER_HUNGER = new Setting(Kind.DIVING, WATER, "blocks_per_hunger", 50, 1, 10000);

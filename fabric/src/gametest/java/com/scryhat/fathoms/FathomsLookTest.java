@@ -29,7 +29,7 @@ import net.minecraft.world.phys.Vec3;
 public class FathomsLookTest implements FabricClientGameTest {
 	@Override
 	public void runTest(ClientGameTestContext context) {
-		if (System.getenv("FATHOMS_LOOK") == null || System.getenv("FATHOMS_LOOK").startsWith("creature")) {
+		if (System.getenv("FATHOMS_LOOK") == null || System.getenv("FATHOMS_LOOK").matches("creature.*|gear")) {
 			return;
 		}
 		try (TestSingleplayerContext world = context.worldBuilder().setUseConsistentSettings(false)

@@ -1,5 +1,9 @@
 {
 	"values": [
-		"scryhatfathoms:kelp_flippers"
+		"scryhatfathoms:kelp_flippers",
+		"scryhatfathoms:copper_diving_boots",
+		"scryhatfathoms:iron_diving_boots",
+		"scryhatfathoms:diamond_diving_boots",
+		"scryhatfathoms:netherite_diving_boots"
 	]
 }

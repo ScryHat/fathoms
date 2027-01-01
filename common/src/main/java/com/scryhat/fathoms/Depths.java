@@ -18,6 +18,8 @@ public final class Depths {
 
 	private static final double BRIGHT = 60;
 	public static final int TRENCH = 600;
+	/** About where the deepest trenches end. The wear of a metal suit counts from it. */
+	public static final int BOTTOM = 1000;
 
 	private Depths() {
 	}
@@ -43,7 +45,7 @@ public final class Depths {
 	}
 
 	public static int limit(LivingEntity entity) {
-		return SHALLOWS + DivingPiece.depth(entity);
+		return DivingSuit.holding(entity) != null ? SEA_LEVEL - MIN_Y : SHALLOWS + DivingPiece.depth(entity);
 	}
 
 	/** Whether someone has their head in water. Air keeps both pressure and more cold away. */

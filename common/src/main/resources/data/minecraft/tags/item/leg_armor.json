@@ -1,5 +1,9 @@
 {
 	"values": [
-		"scryhatfathoms:kelp_leggings"
+		"scryhatfathoms:kelp_leggings",
+		"scryhatfathoms:copper_diving_leggings",
+		"scryhatfathoms:iron_diving_leggings",
+		"scryhatfathoms:diamond_diving_leggings",
+		"scryhatfathoms:netherite_diving_leggings"
 	]
 }

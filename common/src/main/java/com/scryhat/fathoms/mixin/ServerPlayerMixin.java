@@ -18,6 +18,8 @@ abstract class ServerPlayerMixin implements Dive.Diver {
 	@Unique
 	private static final String COLD = "scryhatfathoms:cold";
 	@Unique
+	private static final String COAL = "scryhatfathoms:coal";
+	@Unique
 	private final Dive scryhatfathoms$dive = new Dive();
 
 	@Override
@@ -39,12 +41,16 @@ abstract class ServerPlayerMixin implements Dive.Diver {
 	@Inject(method = "readAdditionalSaveData", at = @At("TAIL"))
 	private void scryhatfathoms$read(ValueInput input, CallbackInfo info) {
 		scryhatfathoms$dive.setCold(input.getFloatOr(COLD, 0));
+		scryhatfathoms$dive.suit().setBurning(input.getIntOr(COAL, 0));
 	}
 
 	@Inject(method = "addAdditionalSaveData", at = @At("TAIL"))
 	private void scryhatfathoms$write(ValueOutput output, CallbackInfo info) {
 		if (scryhatfathoms$dive.cold() > 0) {
 			output.putFloat(COLD, scryhatfathoms$dive.cold());
+		}
+		if (scryhatfathoms$dive.suit().burning() > 0) {
+			output.putInt(COAL, scryhatfathoms$dive.suit().burning());
 		}
 	}
 }

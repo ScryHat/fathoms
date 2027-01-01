@@ -1,0 +1,18 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "equipment",
+	"group": "iron_diving_suit",
+	"pattern": [
+		"MMM",
+		"MGM",
+		" S "
+	],
+	"key": {
+		"M": "minecraft:iron_block",
+		"S": "scryhatfathoms:shark_skin",
+		"G": "minecraft:glass"
+	},
+	"result": {
+		"id": "scryhatfathoms:iron_diving_helmet"
+	}
+}

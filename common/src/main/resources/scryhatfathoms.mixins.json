@@ -8,12 +8,14 @@
 		"ItemMixin",
 		"LivingEntityMixin",
 		"PlayerMixin",
-		"ServerPlayerMixin"
+		"ServerPlayerMixin",
+		"TridentItemMixin"
 	],
 	"client": [
 		"client.ClientLevelMixin",
 		"client.FogRendererMixin",
 		"client.HudMixin",
+		"client.HumanoidArmorLayerMixin",
 		"client.LocalPlayerMixin"
 	],
 	"injectors": {

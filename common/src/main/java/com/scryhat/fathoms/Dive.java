@@ -39,6 +39,8 @@ public final class Dive {
 	private static final double COLDER_EVERY = 80;
 	/** And in the Deep and below, where it would be too much otherwise. */
 	private static final double DEEP_COLDER_EVERY = 233;
+	/** As cold as it gets in a metal suit that burns coal. */
+	private static final float CHILLY = 0.5F;
 	private static final int COLD_EVERY = 40;
 	/** Ticks to warm up fully at a fire, and by itself where it isn't cold. */
 	private static final int WARM_AFTER = 100;
@@ -53,6 +55,11 @@ public final class Dive {
 	private int coldFor;
 	private boolean warm;
 	private boolean toldOfCold;
+	private final SuitWear suit = new SuitWear();
+
+	public SuitWear suit() {
+		return suit;
+	}
 
 	/** From 0 to 1. */
 	public float cold() {
@@ -64,6 +71,7 @@ public final class Dive {
 	}
 
 	public void tick(ServerPlayer player) {
+		SuitWear.weigh(player);
 		// The air in a tank goes with the suit.
 		if (player.getAirSupply() > player.getMaxAirSupply()) {
 			player.setAirSupply(player.getMaxAirSupply());
@@ -73,6 +81,7 @@ public final class Dive {
 			tooDeepFor = 0;
 			return;
 		}
+		suit.tick(player);
 		pressure(player);
 		cold(player);
 	}
@@ -83,7 +92,12 @@ public final class Dive {
 			tooDeepFor = 0;
 			return;
 		}
-		if (tooDeepFor % 40 == 0) {
+		if (DivingSuit.wornBy(player) != null) {
+			// It is flooded, so the whole pressure comes at once.
+			if (tooDeepFor < WARNING) {
+				tooDeepFor = WARNING;
+			}
+		} else if (tooDeepFor % 40 == 0) {
 			player.sendOverlayMessage(Component.translatable("message.scryhatfathoms.pressure", (int) Depths.depth(player),
 					Depths.limit(player)));
 			player.level().playSound(null, player.blockPosition(), SoundEvents.CREAKING_AMBIENT, SoundSource.PLAYERS, 0.8F, 0.6F);
@@ -97,7 +111,11 @@ public final class Dive {
 	private void cold(ServerPlayer player) {
 		boolean deep = Depths.isOcean(player.level()) && Depths.depth(player) > Depths.SHALLOWS;
 		if (deep && Depths.isDiving(player)) {
-			cold += coldness(Depths.depth(player)) * (1 - DivingPiece.warmth(player)) / Setting.WATER_COLD.ticks();
+			DivingSuit metal = DivingSuit.holding(player);
+			float warmth = metal != null ? DivingSuit.WARMTH : DivingPiece.warmth(player);
+			float colder = cold + coldness(Depths.depth(player)) * (1 - warmth) / Setting.WATER_COLD.ticks();
+			// While a suit burns coal, it only gets chilly in there.
+			cold = metal != null && suit.burn(player, metal) ? Math.max(cold, Math.min(colder, CHILLY)) : colder;
 		} else if (cold > 0) {
 			if (player.tickCount % 10 == 0) {
 				warm = !player.isInWater() && isWarm(player.level(), player.blockPosition());

@@ -79,7 +79,7 @@ def equipment():
     body = Image.new("RGBA", (64, 32))
     # Head: a hood with glass in front.
     cloth(body, 8, 0, 8, 8)
-    cloth(body, 0, 8, 32, 6)
+    cloth(body, 0, 8, 32, 8)
     for x in range(0, 32):
         body.putpixel((x, 11), c["b"])
     box(body, 8, 10, 8, 5, "o")
@@ -119,6 +119,123 @@ def equipment():
     save(legs, "entity/equipment/humanoid_leggings/kelp")
 
 
+# From the outline to the highlight.
+METALS = {"copper": [(84, 38, 28), (128, 60, 42), (178, 94, 66), (216, 130, 98), (250, 182, 146)],
+          "iron": [(58, 58, 62), (104, 104, 110), (152, 152, 156), (198, 198, 200), (238, 238, 238)],
+          "diamond": [(10, 68, 74), (20, 118, 122), (38, 176, 174), (92, 224, 212), (188, 252, 242)],
+          "netherite": [(22, 18, 20), (44, 38, 42), (70, 62, 66), (98, 88, 92), (134, 122, 124)]}
+CANVAS = [(74, 60, 42), (112, 92, 62), (148, 124, 86), (176, 152, 110)]
+LEAD = [(38, 42, 50), (60, 66, 76), (84, 92, 104), (116, 124, 136)]
+WINDOW = [(14, 34, 44), (26, 66, 80), (54, 116, 132), (196, 236, 238)]
+
+
+def suits():
+    """The metal suits. Every metal has the same shapes in its own colors. What stands out from the body is in scripts/gear.py."""
+    COLORS.update({"m": (44, 52, 62, 255), "t": (82, 96, 108, 255), "S": (116, 132, 144, 255), "T": (66, 78, 90, 255)})
+    sprite("shark_skin", [
+        "................", ".........mmm....", "......mmmtSSm...", "....mmttSSSTm...", "...mtSSSTSStm...", "...mtSTSSSSStm..",
+        "....mtSSSTSSSm..", "....mtSSSSSSTtm.", "...mtSTSSTSSStm.", "..mtSSSSSSSStm..", "..mtSSTSSttmm...", "...mtSSStmm.....",
+        "....mttmm.......", ".....mm.........", "................", "................"])
+    for metal, shades in METALS.items():
+        letters = dict(zip("12345", shades)) | dict(zip("abcd", CANVAS)) | dict(zip("efgh", LEAD)) | dict(zip("wxyz", WINDOW))
+        COLORS.update({letter: (*color, 255) for letter, color in letters.items()})
+        sprite(f"{metal}_diving_helmet", [
+            "................", "......1111......", "....11455411....", "...1344444431...", "..134311113431..", "..14311xy11341..",
+            ".114311zyx1341..", ".1x141zyxxw141..", ".1y141yxxww141..", ".1131y1xww13411.", "..13311ww113311.", "..12331111332211",
+            "...122333322 1..".replace(" ", "2"), "..1345343454431.", "..1222222222221.", "...11111111111.."])
+        sprite(f"{metal}_diving_suit", [
+            "................", "..1111....1111..", ".134431111344 31.".replace(" ", ""), ".14443133134431.", ".13331444413331.", ".12221434412221.",
+            ".abcb134441bcba.", ".abc.134431.cba.", ".acb.144441.bca.", ".132.134331.231.", ".121.144431.121.", "..1..133331..1..",
+            ".....effffe.....", ".....abccba.....", ".....aaaaaa.....", "................"])
+        sprite(f"{metal}_diving_leggings", [
+            "................", "...1111111111...", "...1eg1441ge1...", "...1ef1331fe1...", "...abccccccba...", "...abcdccdcba...",
+            "...abcbaabcba...", "...abca..acba...", "...1341..1431...", "...1441..1441...", "...1231..1321...", "...abca..acba...",
+            "...abca..acba...", "...1221..1221...", "................", "................"])
+        sprite(f"{metal}_diving_boots", [
+            "................", "................", "................", "...abca..acba...", "...abca..acba...", "...1221..1221...",
+            "...1341..1431...", "...1331..1331...", "..11331..13311..", ".134431..134431.", ".144331..133441.", ".133221..122331.",
+            ".efffge..egfffe.", ".eeeeee..eeeeee.", "................", "................"])
+        suit_layers(metal, shades)
+
+
+def suit_layers(metal, shades):
+    rng = random.Random(7)
+
+    def fill(image, x, y, w, h, colors, bright=None):
+        """Lighter toward the top and with a dark edge, like a plate. Or cloth, with folds."""
+        for px in range(x, x + w):
+            for py in range(y, y + h):
+                if bright is None:
+                    tone = 1 + (rng.random() < 0.55) + ((px + py // 3) % 5 == 0)
+                    tone = min(tone, len(colors) - 1)
+                else:
+                    tone = bright - (py - y) * 2 // max(h, 1) + (rng.random() < 0.12)
+                    if py == y + h - 1:
+                        tone = 1
+                image.putpixel((px, py), (*colors[max(0, min(len(colors) - 1, tone))], 255))
+
+    def dot(image, *spots, color):
+        for spot in spots:
+            image.putpixel(spot, (*color, 255))
+
+    body = Image.new("RGBA", (64, 32))
+    # Body: a breastplate to the belly, cloth below it, and a belt of lead.
+    fill(body, 20, 16, 16, 4, shades, 3)
+    fill(body, 16, 20, 24, 8, shades, 4)
+    fill(body, 16, 28, 24, 4, CANVAS)
+    fill(body, 16, 29, 24, 2, LEAD, 2)
+    for x in (20, 27):
+        dot(body, (x, 21), (x, 24), (x, 27), color=shades[0])
+    dot(body, (23, 20), (24, 20), (23, 27), (24, 27), (22, 30), (25, 30), color=shades[0])
+    dot(body, (23, 30), (24, 30), color=shades[4])
+    # Arms: shoulders, cloth, and cuffs over gloves.
+    fill(body, 44, 16, 4, 4, shades, 4)
+    fill(body, 48, 16, 4, 4, LEAD, 1)
+    fill(body, 40, 20, 16, 12, CANVAS)
+    fill(body, 40, 20, 16, 4, shades, 4)
+    fill(body, 40, 28, 16, 2, shades, 3)
+    fill(body, 40, 30, 16, 2, LEAD, 1)
+    for x in range(41, 56, 4):
+        dot(body, (x, 22), color=shades[0])
+    save(body, f"entity/equipment/humanoid/{metal}_diving_suit")
+
+    legs = Image.new("RGBA", (64, 32))
+    fill(legs, 16, 27, 24, 5, CANVAS)
+    fill(legs, 4, 16, 8, 4, CANVAS)
+    fill(legs, 0, 20, 16, 12, CANVAS)
+    fill(legs, 4, 23, 4, 4, shades, 4)
+    dot(legs, (4, 23), (7, 23), (4, 26), (7, 26), color=shades[1])
+    for x in range(0, 16):
+        if not 4 <= x < 8:
+            dot(legs, (x, 25), color=LEAD[1])
+    save(legs, f"entity/equipment/humanoid_leggings/{metal}_diving_suit")
+
+
+def cracks():
+    """Over the whole screen, as if the window of the helmet had been hit in two corners."""
+    w, h = 480, 270
+    rng = random.Random(11)
+    image = Image.new("RGBA", (w, h))
+
+    def line(x, y, angle, length, strong):
+        while length > 0 and strong > 0.15:
+            angle += rng.uniform(-0.35, 0.35)
+            for _ in range(rng.randint(6, 16)):
+                x, y, length = x + math.cos(angle), y + math.sin(angle), length - 1
+                if 0 <= x < w - 1 and 0 <= y < h - 1:
+                    image.putpixel((int(x), int(y)), (222, 244, 248, int(215 * strong)))
+                    if image.getpixel((int(x) + 1, int(y) + 1))[3] == 0:
+                        image.putpixel((int(x) + 1, int(y) + 1), (6, 22, 32, int(130 * strong)))
+            if rng.random() < 0.4:
+                line(x, y, angle + rng.choice((-1, 1)) * rng.uniform(0.5, 1.1), length * 0.5, strong * 0.75)
+            strong *= 0.95
+
+    for x, y, count, long in ((70, 52, 9, 110), (420, 215, 7, 90)):
+        for n in range(count):
+            line(x, y, n / count * 2 * math.pi + rng.uniform(-0.2, 0.2), rng.uniform(0.5, 1) * long, 1)
+    save(image, "misc/cracks")
+
+
 def portal():
     frames = 32
     image = Image.new("RGBA", (16, 16 * frames))
@@ -151,5 +268,7 @@ def pressure():
 if __name__ == "__main__":
     items()
     equipment()
+    suits()
     portal()
     pressure()
+    cracks()

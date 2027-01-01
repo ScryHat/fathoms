@@ -70,7 +70,7 @@ public enum DivingPiece {
 
 	/** How many ticks of air someone carries besides the air in their lungs. */
 	public static int tank(LivingEntity entity) {
-		return SUIT.isWornBy(entity) ? Setting.KELP_TANK.ticks() : 0;
+		return SUIT.isWornBy(entity) ? Setting.KELP_TANK.ticks() : DivingSuit.tank(entity);
 	}
 
 	private static int worn(LivingEntity entity) {

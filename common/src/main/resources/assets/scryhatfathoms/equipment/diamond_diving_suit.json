@@ -1,0 +1,14 @@
+{
+	"layers": {
+		"humanoid": [
+			{
+				"texture": "scryhatfathoms:diamond_diving_suit"
+			}
+		],
+		"humanoid_leggings": [
+			{
+				"texture": "scryhatfathoms:diamond_diving_suit"
+			}
+		]
+	}
+}

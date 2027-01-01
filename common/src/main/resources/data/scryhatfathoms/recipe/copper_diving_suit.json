@@ -1,0 +1,17 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "equipment",
+	"group": "copper_diving_suit",
+	"pattern": [
+		"M M",
+		"MSM",
+		"MMM"
+	],
+	"key": {
+		"M": "minecraft:copper_block",
+		"S": "scryhatfathoms:shark_skin"
+	},
+	"result": {
+		"id": "scryhatfathoms:copper_diving_suit"
+	}
+}

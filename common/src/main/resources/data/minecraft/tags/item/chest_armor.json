@@ -1,5 +1,9 @@
 {
 	"values": [
-		"scryhatfathoms:kelp_suit"
+		"scryhatfathoms:kelp_suit",
+		"scryhatfathoms:copper_diving_suit",
+		"scryhatfathoms:iron_diving_suit",
+		"scryhatfathoms:diamond_diving_suit",
+		"scryhatfathoms:netherite_diving_suit"
 	]
 }
