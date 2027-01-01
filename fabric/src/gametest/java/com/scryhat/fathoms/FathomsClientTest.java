@@ -94,11 +94,23 @@ public final class FathomsClientTest implements FabricClientGameTest {
 			}
 
 			// With the gear, only the cold is left, and it is slower.
+			server.runCommand("effect give @a minecraft:instant_health 1 10 true");
+			server.runOnServer(s -> player(s).setAirSupply(300));
+			check(server, "without a suit there is a tank", s -> player(s).getMaxAirSupply() == 300);
+			int hungry = swimFar(context, server);
 			for (String[] piece : List.of(new String[] {"head", "mask"}, new String[] {"chest", "suit"}, new String[] {"legs", "leggings"},
 					new String[] {"feet", "flippers"})) {
+				check(server, "a set with a gap holds", s -> Depths.limit(player(s)) == Depths.SHALLOWS);
 				server.runCommand("item replace entity @a armor." + piece[0] + " with scryhatfathoms:kelp_" + piece[1]);
 			}
 			server.runCommand("effect give @a minecraft:instant_health 1 10 true");
+			check(server, "the full set doesn't hold", s -> Depths.limit(player(s)) == Depths.DEEP);
+			int fed = swimFar(context, server);
+			System.out.println("Health of the stomach: 400 blocks cost " + hungry + ", with leggings " + fed);
+			if (hungry != 3 || fed != 1) {
+				throw new AssertionError("Swimming costs " + hungry + " food, and " + fed + " with leggings");
+			}
+			air(context, server, dive);
 			server.runOnServer(s -> dive(s).setCold(0));
 			hold(context, server, dive, 200);
 			float cold = server.computeOnServer(s -> dive(s).cold());
@@ -205,6 +217,42 @@ public final class FathomsClientTest implements FabricClientGameTest {
 	}
 
 	/** Fills the gaps of the broken ring, like a player with the blocks from the chest. */
+	/** How much food 400 blocks of swimming cost. */
+	private static int swimFar(ClientGameTestContext context, TestServerContext server) {
+		server.runOnServer(s -> {
+			player(s).getFoodData().setFoodLevel(20);
+			player(s).getFoodData().setSaturation(0);
+			for (int i = 0; i < 400; i++) {
+				player(s).checkMovementStatistics(0, -1, 0);
+			}
+		});
+		context.waitTicks(8);
+		int food = server.computeOnServer(s -> player(s).getFoodData().getFoodLevel());
+		server.runOnServer(s -> player(s).getFoodData().setFoodLevel(20));
+		return 20 - food;
+	}
+
+	/** A full tank, air that lasts twice as long, and no air that stays when the suit comes off. */
+	private static void air(ClientGameTestContext context, TestServerContext server, Vec3 dive) {
+		server.runCommand("effect clear @a minecraft:water_breathing");
+		server.runOnServer(s -> player(s).setAirSupply(player(s).getMaxAirSupply()));
+		hold(context, server, dive, 200);
+		int used = 900 - server.computeOnServer(s -> player(s).getAirSupply());
+		int shown = context.computeOnClient(client -> client.player.getMaxAirSupply());
+		System.out.println("Health of the lungs: 10 seconds use " + used + " of " + shown + " ticks of air");
+		if (used < 65 || used > 135 || shown != 900) {
+			throw new AssertionError("The tank doesn't work");
+		}
+		context.takeScreenshot(TestScreenshotOptions.of("6-air"));
+		server.runCommand("item replace entity @a armor.chest with minecraft:air");
+		context.waitTicks(5);
+		check(server, "the air of the tank stays without it", s -> player(s).getAirSupply() <= 300);
+		server.runCommand("item replace entity @a armor.chest with scryhatfathoms:kelp_suit");
+		context.waitTicks(5);
+		check(server, "a new suit fills the lungs", s -> player(s).getAirSupply() <= 300);
+		server.runCommand("effect give @a minecraft:water_breathing infinite 0 true");
+	}
+
 	private static PortalRing repair(ServerLevel level, BoundingBox box) {
 		for (BlockPos corner : BlockPos.betweenClosed(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
 			for (Direction right : new Direction[] {Direction.EAST, Direction.SOUTH}) {

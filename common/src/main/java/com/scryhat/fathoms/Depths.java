@@ -43,7 +43,7 @@ public final class Depths {
 	}
 
 	public static int limit(LivingEntity entity) {
-		return SHALLOWS + DivingPiece.worn(entity) * DivingPiece.DEPTH;
+		return SHALLOWS + DivingPiece.depth(entity);
 	}
 
 	/** Whether someone has their head in water. Air keeps both pressure and more cold away. */

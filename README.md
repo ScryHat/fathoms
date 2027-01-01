@@ -30,13 +30,19 @@ blocks down, and trenches about 1,000. The light runs out on the way down.
 Kelp gear reaches the end of the Twilight. There is no gear for the layers below it yet.
 
 ## Diving
-- **Pressure** hurts after 5 seconds in water deeper than you can go: 140 blocks, and 40 more for each piece of Kelp gear.
+- **Pressure** hurts after 5 seconds in water deeper than you can go: 140 blocks, or
+  300 in a full Kelp set. The weakest of the four pieces counts, so with a gap in the set it is 140.
   It stops while your head is in air.
 - **Cold** builds in water below 140 blocks, and faster the deeper you are. Air stops it from building. A fire or something
   else hot within 3 blocks takes it away while you are out of the water. In the Shallows it fades slowly.
 - **Kelp gear** is crafted from leather armor and dried kelp (and glass for the mask), and is worn instead of armor. Each
-  piece slows cold by 20%. Mask: three times the breath and a clearer view. Suit: the most armor. Leggings: faster mining
-  underwater. Flippers: faster swimming, slower walking. All but the depth and the warmth also work in the Overworld.
+  piece slows cold by 20%. All but the depth and the warmth also work in the Overworld.
+  - **Mask**: air lasts twice as long.
+  - **Suit**: a tank with 30 more seconds of air, and the most armor. The bubbles on the screen show tank and lungs together, and
+    both refill in air and in bubble vents. With the mask that makes 90 seconds instead of the usual 15.
+  - **Leggings**: swimming costs half the hunger.
+  - **Flippers**: 40% faster swimming, slower walking.
+- **Hunger**: swimming here costs half a drumstick about every 130 blocks, three times as much as in the Overworld.
 - **Bubble vents** refill your breath.
 - **Lights** go in either hand, so also in the offhand in place of a shield (use one to put it there). They never run out, other
   players see their light, and they work in the Overworld too. Below the Shallows the water swallows more and more of it: at the

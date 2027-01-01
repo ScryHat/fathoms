@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.0
+- Kelp gear holds to 300 blocks only as a full set. The weakest of the four pieces counts, and without all four it is 140.
+- The mask makes air last twice as long (it was three times), and no longer shows more underwater.
+- The suit has a tank with 30 more seconds of air. With the mask that makes 90 seconds.
+- The leggings halve the hunger from swimming, instead of speeding up mining.
+- Swimming in this ocean costs three times as much hunger as in the Overworld.
+
 ## 0.3.1
 - Both lanterns get weaker the deeper you are in water, from full strength in the Shallows to a dim glow at the bottom of the
   Trench. The beam of a Bullseye Lantern reaches 32 blocks there instead of 64.

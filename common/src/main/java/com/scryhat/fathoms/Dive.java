@@ -66,6 +66,10 @@ public final class Dive {
 	}
 
 	public void tick(ServerPlayer player) {
+		// The air in a tank goes with the suit.
+		if (player.getAirSupply() > player.getMaxAirSupply()) {
+			player.setAirSupply(player.getMaxAirSupply());
+		}
 		if (Depths.isImmune(player) || !player.isAlive()) {
 			cold = 0;
 			tooDeepFor = 0;
